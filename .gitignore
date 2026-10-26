@@ -5,3 +5,4 @@ node_modules/
 
 # raw output from the design-system extraction (regenerable, ~3 MB)
 design-system/.extraction/
+.vercel

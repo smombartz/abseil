@@ -24,6 +24,8 @@ The extension itself lives next door in `../extension`.
 - Use the tokens in `design-system/tokens.css` rather than raw values. `design-system/DESIGN.md`
   explains the system.
 - Dev server: DashCode runs `dashcode-serve .` on port 3007.
+- Deploy: Vercel project `abseil-landing` (team Studio M), connected to GitHub. Pushes to `master`
+  deploy to production, other branches get previews. No build step: Vercel serves the folder as is.
 
 ---
 
@@ -38,4 +40,4 @@ The extension itself lives next door in `../extension`.
 - `Calibre-*.woff2` at the root: duplicates of `design-system/fonts/`, not referenced by the page
 
 ### Active Features
-- Complete first version of the page, not yet deployed
+- Complete first version of the page, deployed on Vercel
