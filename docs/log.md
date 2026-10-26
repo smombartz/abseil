@@ -1,5 +1,40 @@
 # Change log
 
+## 2026-10-25 - Tools label shortened and set in white
+
+**Session:** `38101576-bc7b-4b5c-933a-9c3361a85598`
+
+**What Changed:**
+- Tools section eyebrow now reads "Four tools" instead of "Four tools, one icon"
+- Added `.eyebrow-on-sage` (white text) for eyebrows on the sage band, matching the existing `.eyebrow-on-dark` modifier
+
+**Why:**
+- User request: shorter label, and the red accent text was weak on the green background
+
+**Files Modified:**
+- `index.html`
+- `assets/site.css`
+
+---
+
+## 2026-10-25 - Copy pass on the landing page
+
+**Session:** `38101576-bc7b-4b5c-933a-9c3361a85598`
+
+**What Changed:**
+- Rewrote prose in `index.html` to remove AI-writing tells: em dashes, staged headlines ("It knows where you are.", "Click once. The page decides."), clipped "nothing else" tails, vague labels ("Specific tools first")
+- New headings: "What it brings back." (tools) and "The address picks the tool." (how it works)
+- Fonts card now says Google Fonts families link to their specimen page instead of "a Google tag"
+- Popup demo strings in `assets/demo.js` left alone, since they mirror the extension UI
+
+**Why:**
+- Make the copy read as written by a person and state each point plainly
+
+**Files Modified:**
+- `index.html`
+
+---
+
 ## 2026-10-25 - Vercel project connected to GitHub
 
 **Session:** `60b3b47d-86de-48ab-9ada-ada5c71377fe`

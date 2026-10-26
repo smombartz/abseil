@@ -70,6 +70,7 @@ strong { font-weight: var(--font-weight-regular); }
   margin-bottom: var(--space-6);
 }
 .eyebrow-on-dark { color: var(--color-red-300); }
+.eyebrow-on-sage { color: var(--color-white); }
 
 .section-head { margin-bottom: var(--space-9); }
 .section-title {
