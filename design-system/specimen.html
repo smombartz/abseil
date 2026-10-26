@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ink Field · specimen</title>
+<link rel="stylesheet" href="fonts/calibre.css">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  /* Everything inside .dse-comp is drawn ONLY from tokens (with neutral fallbacks).
+     The specimen chrome (labels, grid) stays small and neutral so it doesn't pollute the comparison. */
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--color-bg, #fff);
+    color: var(--color-text, #111);
+    font-family: var(--font-family-body, system-ui, sans-serif);
+    font-size: var(--font-size-body, 16px);
+    line-height: var(--line-height-body, 1.5);
+  }
+  .chrome { font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em; color: var(--color-text-muted, #777); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px 80px; }
+  header.top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+  header.top h1 { margin: 0; font: 600 13px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .legend span { margin-left: 12px; }
+  .ev { display: inline-block; padding: 1px 5px; border-radius: 3px; font: 600 9px/1.5 ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; border: 1px solid currentColor; }
+  .ev.measured { color: #1a7f37; } .ev.observed { color: #9a6700; } .ev.inferred { color: #cf222e; } .ev.derived { color: #6639ba; }
+  section { margin-top: 56px; }
+  section > h2 { font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-muted, #777); border-bottom: 1px solid var(--color-border, #ddd); padding-bottom: 8px; margin: 0 0 20px; }
+  button.toggle { font: 500 11px ui-monospace, Menlo, monospace; background: none; border: 1px solid var(--color-border, #ccc); color: inherit; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+
+  /* ---------- composition ---------- */
+  .layout { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  .layout.with-ref { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) { .layout.with-ref { grid-template-columns: 1fr; } }
+  .ref img { width: 100%; border: 1px solid var(--color-border, #ddd); display: block; margin-bottom: 12px; }
+  .dse-comp { background: var(--color-bg, #fff); border: 1px solid var(--color-border, #ddd); border-radius: var(--radius-lg, 12px); overflow: hidden; }
+  .dse-nav { display: flex; align-items: center; gap: var(--space-5, 24px); padding: var(--space-4, 16px) var(--space-6, 32px); border-bottom: 1px solid var(--color-border, #e5e5e5); background: var(--color-surface, var(--color-bg, #fff)); }
+  .dse-nav .brand { font-family: var(--font-family-heading, inherit); font-weight: var(--font-weight-bold, 700); font-size: var(--font-size-h3, 20px); margin-right: auto; }
+  .dse-nav a, .dse-nav .btn { font-family: var(--font-family-ui, var(--font-family-body, inherit)); }
+  .dse-nav a { color: var(--color-text-muted, #555); text-decoration: none; font-size: var(--font-size-small, 14px); }
+  .dse-nav a:hover { color: var(--color-text, #111); }
+  .dse-hero { padding: var(--space-8, 64px) var(--space-6, 32px) var(--space-7, 48px); }
+  .dse-eyebrow { font-family: var(--font-family-ui, inherit); font-size: var(--font-size-caption, 12px); letter-spacing: var(--letter-spacing-caps, .08em); text-transform: uppercase; color: var(--color-accent, #2563eb); font-weight: var(--font-weight-medium, 600); }
+  .dse-display { font-family: var(--font-family-heading, inherit); font-size: var(--font-size-display, var(--font-size-h1, 48px)); line-height: var(--line-height-tight, 1.1); font-weight: var(--font-weight-heading, var(--font-weight-bold, 700)); letter-spacing: var(--letter-spacing-tight, -0.02em); margin: var(--space-3, 12px) 0 var(--space-4, 16px); max-width: 16ch; }
+  .dse-lede { font-size: var(--font-size-lead, var(--font-size-body, 18px)); color: var(--color-text-muted, #555); max-width: 56ch; margin: 0 0 var(--space-6, 32px); }
+  .dse-row { display: flex; gap: var(--space-3, 12px); flex-wrap: wrap; align-items: center; }
+  .btn {
+    font: inherit; font-family: var(--font-family-ui, var(--font-family-body, inherit)); font-size: var(--font-size-button, var(--font-size-small, 15px)); font-weight: var(--font-weight-medium, 600);
+    padding: var(--space-3, 10px) var(--space-5, 20px); border-radius: var(--radius-md, 8px); border: var(--border-width-default, 1px) solid transparent; cursor: pointer;
+    transition: background-color var(--duration-fast, 150ms) var(--easing-standard, ease), color var(--duration-fast, 150ms) var(--easing-standard, ease), box-shadow var(--duration-fast, 150ms) var(--easing-standard, ease), transform var(--duration-fast, 150ms) var(--easing-standard, ease);
+  }
+  .btn.primary { background: var(--color-accent, #2563eb); color: var(--color-on-accent, #fff); }
+  .btn.primary:hover, .btn.primary.is-hover { background: var(--color-accent-hover, var(--color-accent, #1d4ed8)); }
+  .btn.primary:active, .btn.primary.is-active { background: var(--color-accent-active, var(--color-accent-hover, #1e40af)); }
+  .btn.secondary { background: var(--color-surface, transparent); color: var(--color-text, #111); border-color: var(--color-border-strong, var(--color-border, #ccc)); }
+  .btn.secondary:hover, .btn.secondary.is-hover { background: var(--color-surface-hover, var(--color-surface-raised, #f4f4f4)); }
+  .btn.ghost { background: transparent; color: var(--color-link, var(--color-accent, #2563eb)); padding-left: var(--space-2, 8px); padding-right: var(--space-2, 8px); }
+  .btn.ghost:hover, .btn.ghost.is-hover { color: var(--color-link-hover, var(--color-accent-hover, #1d4ed8)); }
+  .btn:focus-visible, .btn.is-focus, .dse-input:focus-visible, .dse-input.is-focus { outline: var(--border-width-focus, 2px) solid var(--color-focus-ring, var(--color-accent, #2563eb)); outline-offset: 2px; }
+  .btn:disabled, .btn.is-disabled { opacity: var(--opacity-disabled, .45); cursor: not-allowed; }
+  .dse-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-5, 24px); padding: 0 var(--space-6, 32px) var(--space-7, 48px); }
+  .dse-card { background: var(--color-surface-raised, var(--color-surface, #fff)); border: 1px solid var(--color-border, #e5e5e5); border-radius: var(--radius-lg, 12px); padding: var(--space-5, 24px); box-shadow: var(--shadow-sm, none); }
+  .dse-card.raised { box-shadow: var(--shadow-md, 0 4px 16px rgba(0,0,0,.08)); }
+  .dse-card h3 { font-family: var(--font-family-heading, inherit); font-size: var(--font-size-h3, 20px); line-height: var(--line-height-tight, 1.25); font-weight: var(--font-weight-heading, 600); margin: 0 0 var(--space-2, 8px); }
+  .dse-card p { margin: 0 0 var(--space-4, 16px); color: var(--color-text-muted, #555); font-size: var(--font-size-small, 15px); }
+  .dse-card a { color: var(--color-link, var(--color-accent, #2563eb)); }
+  .dse-card a:hover { color: var(--color-link-hover, var(--color-accent-hover, #1d4ed8)); }
+  .dse-label { font-family: var(--font-family-ui, inherit); display: block; font-size: var(--font-size-small, 14px); font-weight: var(--font-weight-medium, 600); margin-bottom: var(--space-2, 6px); }
+  .dse-input { width: 100%; font: inherit; font-family: var(--font-family-ui, var(--font-family-body, inherit)); color: var(--color-text, #111); background: var(--color-input-bg, var(--color-bg, #fff)); border: var(--border-width-default, 1px) solid var(--color-border-strong, var(--color-border, #ccc)); border-radius: var(--radius-sm, 6px); padding: var(--space-3, 10px) var(--space-3, 12px); }
+  .dse-help { font-family: var(--font-family-ui, inherit); font-size: var(--font-size-caption, 12px); color: var(--color-text-muted, #777); margin-top: var(--space-2, 6px); }
+  .dse-tag { font-family: var(--font-family-ui, inherit); display: inline-block; font-size: var(--font-size-caption, 12px); padding: 2px var(--space-2, 8px); border-radius: var(--radius-full, 999px); background: var(--color-surface, #f2f2f2); border: 1px solid var(--color-border, #e5e5e5); color: var(--color-text-muted, #555); }
+  .dse-alerts { display: grid; gap: var(--space-2, 8px); }
+  .dse-alert { padding: var(--space-3, 10px) var(--space-4, 14px); border-radius: var(--radius-sm, 6px); font-size: var(--font-size-small, 14px); border-left: 3px solid; }
+  .dse-states { padding: var(--space-5, 24px) var(--space-6, 32px); border-top: 1px solid var(--color-border, #e5e5e5); background: var(--color-surface, transparent); }
+  .dse-states .cell { display: grid; gap: 6px; justify-items: start; }
+
+  /* ---------- token tables ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .sw { border: 1px solid var(--color-border, #ddd); border-radius: 8px; overflow: hidden; background: var(--color-bg, #fff); }
+  .sw .chip { height: 64px; border-bottom: 1px solid rgba(127,127,127,.2); display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px; }
+  .sw .chip b { font: 600 10px ui-monospace, Menlo, monospace; padding: 1px 4px; border-radius: 3px; background: rgba(255,255,255,.85); color: #111; }
+  .sw .meta { padding: 8px 10px; display: grid; gap: 3px; }
+  .sw .name { font: 600 12px ui-monospace, Menlo, monospace; color: var(--color-text, #111); }
+  .typerow { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px dashed var(--color-border, #e5e5e5); }
+  .typerow .sample { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bars .bar { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: center; padding: 4px 0; }
+  .bars .bar .fill { display: block; height: 12px; background: var(--color-accent, #2563eb); opacity: .8; border-radius: 2px; }
+  .boxes { display: flex; gap: 20px; flex-wrap: wrap; }
+  .boxes .box { width: 120px; display: grid; gap: 8px; }
+  .boxes .shape { width: 120px; height: 80px; background: var(--color-surface-raised, var(--color-surface, #f3f3f3)); border: 1px solid var(--color-border, #ddd); }
+  .motion { display: flex; gap: 16px; flex-wrap: wrap; }
+  .motion .track { width: 220px; height: 44px; border: 1px solid var(--color-border, #ddd); border-radius: 8px; position: relative; cursor: pointer; }
+  .motion .dot { position: absolute; top: 12px; left: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-accent, #2563eb); }
+  .motion .track:hover .dot { left: 190px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 id="title"></h1>
+    <div class="chrome legend">
+      evidence:
+      <span><i class="ev measured">measured</i></span>
+      <span><i class="ev observed">observed</i></span>
+      <span><i class="ev inferred">inferred</i></span>
+      <span><i class="ev derived">derived</i></span>
+      <span id="themeToggle"></span>
+    </div>
+  </header>
+
+  <section style="margin-top:0">
+    <h2>Composition · verification target</h2>
+    <div class="layout" id="layout">
+      <div class="dse-comp">
+        <nav class="dse-nav">
+          <span class="brand">Wordmark</span>
+          <a href="#">Overview</a><a href="#">Features</a><a href="#">Pricing</a>
+          <button class="btn primary">Get started</button>
+        </nav>
+        <div class="dse-hero">
+          <div class="dse-eyebrow">Eyebrow label</div>
+          <div class="dse-display">A clear headline that sets the tone</div>
+          <p class="dse-lede">Supporting paragraph in the lead size. It should wrap at a comfortable measure and sit in the muted text colour, close to how the original sets body copy.</p>
+          <div class="dse-row">
+            <button class="btn primary">Primary action</button>
+            <button class="btn secondary">Secondary</button>
+            <button class="btn ghost">Text link →</button>
+          </div>
+        </div>
+        <div class="dse-body">
+          <div class="dse-card">
+            <span class="dse-tag">Tag</span>
+            <h3 style="margin-top:12px">Card heading</h3>
+            <p>Body copy inside a surface. Includes an <a href="#">inline link</a> to check link colour and underline treatment.</p>
+            <button class="btn secondary">Action</button>
+          </div>
+          <div class="dse-card raised">
+            <label class="dse-label" for="f1">Field label</label>
+            <input id="f1" class="dse-input" placeholder="Placeholder text">
+            <div class="dse-help">Helper text in the caption size.</div>
+            <div style="height:16px"></div>
+            <div class="dse-alerts" id="alerts"></div>
+          </div>
+        </div>
+        <div class="dse-states">
+          <div class="chrome" style="margin-bottom:10px">Button states (static)</div>
+          <div class="dse-row" style="gap:24px">
+            <div class="cell"><button class="btn primary">Default</button><span class="chrome">default</span></div>
+            <div class="cell"><button class="btn primary is-hover">Hover</button><span class="chrome">hover</span></div>
+            <div class="cell"><button class="btn primary is-active">Active</button><span class="chrome">active</span></div>
+            <div class="cell"><button class="btn primary is-focus">Focus</button><span class="chrome">focus-visible</span></div>
+            <div class="cell"><button class="btn primary is-disabled" disabled>Disabled</button><span class="chrome">disabled</span></div>
+            <div class="cell"><input class="dse-input is-focus" value="Focused input" style="width:180px"><span class="chrome">input focus</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="ref" id="ref" hidden><div class="chrome" style="margin-bottom:8px">Original (reference screenshots)</div></div>
+    </div>
+  </section>
+
+  <section><h2>Color</h2><div class="swatches" id="colors"></div></section>
+  <section><h2>Typography</h2><div id="families" class="chrome" style="margin-bottom:12px"></div><div id="type"></div></section>
+  <section><h2>Space</h2><div class="bars" id="space"></div></section>
+  <section><h2>Radius &amp; elevation</h2><div class="boxes" id="shape"></div></section>
+  <section id="motionSec"><h2>Motion · hover a track</h2><div class="motion" id="motion"></div></section>
+</div>
+
+<script>
+const DSE = {"name": "Ink Field", "mode": "single", "sources": {"a": "product download landing page, light, monochrome UI with pastel colour-block sections; recoloured with a user-specified brand red and a derived teal second accent"}, "tokens": {"color": {"black": {"value": "#000000", "evidence": "measured", "note": "declared fg / primary button bg; 267 uses"}, "white": {"value": "#ffffff", "evidence": "measured", "note": "declared bg / primary button fg"}, "red-50": {"value": "#ffede8", "evidence": "derived", "note": "OKLCH tint of red-500 (L .96)"}, "red-100": {"value": "#ffdbd1", "evidence": "derived", "note": "OKLCH tint of red-500 (L .92)"}, "red-300": {"value": "#faa48f", "evidence": "derived", "note": "OKLCH tint of red-500 (L .80); dark-theme text accent"}, "red-500": {"value": "#f06543", "evidence": "inferred", "note": "brand red, user-specified. White text 3.16:1 (AA large only); black text 6.65:1"}, "red-600": {"value": "#dc5331", "evidence": "derived", "note": "OKLCH shade of red-500 (L .62); hover fill, white text 3.94:1"}, "red-700": {"value": "#bd4426", "evidence": "derived", "note": "OKLCH shade of red-500 (L .55); 5.23:1 on white, use for red text"}, "teal-50": {"value": "#d9f5f4", "evidence": "derived", "note": "tint of teal-600"}, "teal-100": {"value": "#b9e9e6", "evidence": "derived", "note": "tint of teal-600"}, "teal-300": {"value": "#6ccac6", "evidence": "derived", "note": "tint of teal-600; dark-theme accent-2"}, "teal-600": {"value": "#005a58", "evidence": "inferred", "note": "second accent, chosen as the complement of the brand red (hue 192 vs 35) and kin to the sage block; white text 8.07:1"}, "teal-700": {"value": "#004847", "evidence": "derived", "note": "shade of teal-600; hover"}, "bg": {"value": "{color.white}", "evidence": "measured", "note": "--theme-bg"}, "surface": {"value": "rgba(0, 0, 0, 0.04)", "evidence": "measured", "note": "--theme-card-bg: black mixed 96% transparent"}, "surface-raised": {"value": "{color.white}", "evidence": "measured", "note": "cards sit flat on white; no raised tint"}, "surface-hover": {"value": "rgba(0, 0, 0, 0.08)", "evidence": "measured", "note": "--theme-btn-transparent-bg-hover"}, "text": {"value": "{color.black}", "evidence": "measured", "note": "--theme-fg"}, "text-muted": {"value": "rgba(0, 0, 0, 0.54)", "evidence": "measured", "note": "--theme-fg-muted: black 46% transparent; also placeholder"}, "text-label": {"value": "#697485", "evidence": "measured", "note": "cool slate on footer column headings (mono, uppercase); not declared"}, "border": {"value": "rgba(0, 0, 0, 0.16)", "evidence": "measured", "note": "--theme-border; also 1px inset ring on secondary button and 1px bottom rule under header"}, "border-strong": {"value": "rgba(0, 0, 0, 0.4)", "evidence": "measured", "note": "--theme-border-hover; forced :hover on secondary button"}, "accent": {"value": "{color.red-500}", "evidence": "inferred", "note": "brand (user-specified); primary action fill. Replaces the source black"}, "accent-hover": {"value": "{color.red-600}", "evidence": "derived", "note": "one OKLCH step darker; white text 3.94:1"}, "accent-active": {"value": "{color.red-600}", "evidence": "derived", "note": "source pattern: active equals hover"}, "on-accent": {"value": "{color.white}", "evidence": "inferred", "note": "user choice: white, medium weight. 3.16:1 on red-500, 3.94:1 on red-600; below AA for normal text (AA large needs 24px, or 18.66px bold)"}, "link": {"value": "{color.black}", "evidence": "measured", "note": "links are black, underlined in body copy"}, "link-hover": {"value": "{color.accent-text}", "evidence": "derived", "note": "source kept black; brand red now marks hover"}, "focus-ring": {"value": "{color.black}", "evidence": "measured", "note": "dashed 2px outline, offset 4px (white on dark fills)"}, "highlight": {"value": "{color.red-100}", "evidence": "derived", "raw": "#e4ff97", "note": "skip-link focus fill; lime replaced so it does not clash with the red"}, "input-bg": {"value": "rgba(0, 0, 0, 0.08)", "evidence": "measured", "note": "--theme-form-input-bg"}, "badge-bg": {"value": "rgba(0, 0, 0, 0.08)", "evidence": "measured", "note": "--theme-badge-bg"}, "error": {"value": "#972121", "evidence": "measured", "note": "--theme-form-error-bg, white text on it"}, "on-error": {"value": "{color.white}", "evidence": "measured"}, "chip": {"value": "#e2e2e2", "evidence": "measured", "note": "circular social icon buttons in footer"}, "block-sage": {"value": "#95b9ac", "evidence": "measured", "note": "full-bleed feature section background"}, "block-slate": {"value": "#afbccf", "evidence": "measured", "note": "announcement banner background"}, "accent-text": {"value": "{color.red-700}", "evidence": "derived", "note": "red used as text on white/light surfaces (eyebrows, link hover); 5.23:1"}, "accent-subtle": {"value": "{color.red-50}", "evidence": "derived", "note": "tinted background for callouts and selected rows"}, "accent-2": {"value": "{color.teal-600}", "evidence": "inferred", "note": "second accent: secondary emphasis, badges, info, data series 2"}, "accent-2-hover": {"value": "{color.teal-700}", "evidence": "derived"}, "on-accent-2": {"value": "{color.white}", "evidence": "derived", "note": "8.07:1"}, "accent-2-subtle": {"value": "{color.teal-50}", "evidence": "derived"}, "neutral-strong": {"value": "{color.black}", "evidence": "measured", "note": "the source primary button; kept as a solid neutral button"}, "neutral-strong-hover": {"value": "rgba(0, 0, 0, 0.85)", "evidence": "measured", "note": "--theme-btn-primary-bg-hover"}, "info": {"value": "{color.accent-2}", "evidence": "derived"}}, "font-family": {"heading": {"value": "\"Calibre\", \"Hanken Grotesk\", system-ui, helvetica, sans-serif", "evidence": "inferred", "note": "user choice; replaces the source's proprietary variable sans. Commercial (Klim), licence needed"}, "body": {"value": "{font-family.heading}", "evidence": "inferred", "note": "source uses one sans for everything"}, "ui": {"value": "{font-family.heading}", "evidence": "inferred"}, "mono": {"value": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", menlo, monospace", "evidence": "inferred", "note": "source uses a proprietary mono for eyebrows, badges and labels; Calibre has no mono, so a system stack stands in"}}, "font-size": {"display": {"value": "72px", "evidence": "measured", "note": "h1 on hub page, lh 1, tracking -1.44px"}, "h1": {"value": "56px", "evidence": "measured", "note": "page hero heading, lh 1.1, tracking -0.84px"}, "h2": {"value": "32px", "evidence": "measured", "note": "section titles and FAQ questions, lh 1.3, tracking -0.32px"}, "h3": {"value": "24px", "evidence": "measured", "note": "card titles, weight medium, lh 1.35, tracking -0.24px"}, "lead": {"value": "18px", "evidence": "measured", "note": "hero subtitle, nav, footer links; lh 1.4"}, "body": {"value": "16px", "evidence": "measured", "note": "most common text (124 uses), lh 1.45, tracking -0.12px"}, "small": {"value": "14px", "evidence": "measured", "note": "card body copy, lh 1.45"}, "caption": {"value": "12px", "evidence": "measured", "note": "mono uppercase eyebrows and badges, tracking 0.6px"}, "button": {"value": "16px", "evidence": "measured", "note": "--size-button; hero CTA uses 18px"}, "label": {"value": "12px", "evidence": "measured", "note": "--size-formLabel at desktop"}}, "font-weight": {"light": {"value": "300", "evidence": "measured", "raw": "320\u2013340", "note": "source's body weights 320/330/340 mapped to Calibre Light"}, "regular": {"value": "400", "evidence": "measured", "note": "headings and buttons"}, "heading": {"value": "{font-weight.regular}", "evidence": "measured", "note": "large headings are regular, never bold"}, "medium": {"value": "500", "evidence": "measured", "raw": "520\u2013540", "note": "renders with Klim TEST file test-calibre-medium.woff2; swap for the licensed Medium before publishing"}, "bold": {"value": "600", "evidence": "measured", "raw": "580", "note": "--variation-wght-bold 600; rare"}, "button": {"value": "{font-weight.medium}", "evidence": "inferred", "note": "user choice: red button labels in white, medium weight"}}, "line-height": {"none": {"value": "1", "evidence": "measured", "note": "--lh-none; display, mono captions"}, "tight": {"value": "1.1", "evidence": "measured", "note": "--lh-tight; h1"}, "snug": {"value": "1.3", "evidence": "measured", "note": "--lh-normal; h2"}, "relaxed": {"value": "1.4", "evidence": "measured", "note": "--lh-relaxed; lead"}, "body": {"value": "1.45", "evidence": "measured", "note": "--lh-loose; body and small"}}, "letter-spacing": {"display": {"value": "-0.02em", "evidence": "measured", "raw": "-1.44px at 72px"}, "tight": {"value": "-0.015em", "evidence": "measured", "raw": "-0.84px at 56px"}, "snug": {"value": "-0.01em", "evidence": "measured", "raw": "-0.32px at 32px, -0.24px at 24px"}, "body": {"value": "-0.12px", "evidence": "measured", "note": "16px body text"}, "caps": {"value": "0.05em", "evidence": "measured", "raw": "0.6px at 12px, 0.48px at 14\u201316px", "note": "mono uppercase"}}, "space": {"1": {"value": "4px", "evidence": "measured", "note": "--space-4"}, "2": {"value": "6px", "evidence": "measured", "note": "--space-6; badge padding, icon gaps"}, "3": {"value": "8px", "evidence": "measured", "note": "--space-8"}, "4": {"value": "12px", "evidence": "measured", "note": "--space-12; button block padding"}, "5": {"value": "16px", "evidence": "measured", "note": "--space-16; grid gutter (mobile)"}, "6": {"value": "24px", "evidence": "measured", "note": "--space-24; card grid gap"}, "7": {"value": "32px", "evidence": "measured", "note": "--space-32; FAQ row padding"}, "8": {"value": "40px", "evidence": "measured", "note": "--space-40; page margin at desktop"}, "9": {"value": "56px", "evidence": "measured", "note": "--space-56"}, "10": {"value": "64px", "evidence": "measured", "note": "--space-64"}, "11": {"value": "80px", "evidence": "measured", "note": "--space-80; section block padding"}, "12": {"value": "120px", "evidence": "measured", "note": "--space-120; large section padding"}, "button-x": {"value": "22px", "evidence": "measured", "note": "button inline padding (off the declared scale, used on every button)"}}, "size": {"content-max": {"value": "1520px", "evidence": "measured", "note": "--grid-max-content-width 95rem"}, "form-max": {"value": "420px", "evidence": "measured", "note": "sign-up form column"}, "header": {"value": "60px", "evidence": "observed", "note": "sticky header height judged from screenshot"}}, "radius": {"xs": {"value": "2px", "evidence": "measured", "note": "--radius-2; focusable inline links"}, "sm": {"value": "4px", "evidence": "measured", "note": "--radius-4; badges, inputs"}, "md": {"value": "8px", "evidence": "measured", "note": "--radius-8; all buttons"}, "lg": {"value": "16px", "evidence": "measured", "note": "--radius-16; declared, larger media frames"}, "xl": {"value": "24px", "evidence": "measured", "note": "--radius-24; declared"}, "full": {"value": "9999px", "evidence": "measured", "note": "--radius-full; close buttons, icon chips"}}, "border-width": {"default": {"value": "1px", "evidence": "measured", "note": "drawn as inset box-shadow ring rather than border"}, "focus": {"value": "2px", "evidence": "measured", "note": "dashed outline"}}, "shadow": {"rule": {"value": "0 1px 0 0 rgba(0, 0, 0, 0.16)", "evidence": "measured", "note": "header bottom hairline"}, "ring": {"value": "inset 0 0 0 1px rgba(0, 0, 0, 0.16)", "evidence": "measured", "note": "secondary button outline"}, "ring-hover": {"value": "inset 0 0 0 1px rgba(0, 0, 0, 0.4)", "evidence": "measured"}, "sm": {"value": "0 4px 32px 0 rgba(0, 0, 0, 0.1)", "evidence": "measured", "note": "--elevation-1; declared, menus/popovers"}, "md": {"value": "0 24px 70px 0 rgba(0, 0, 0, 0.1)", "evidence": "measured", "note": "--elevation-2; declared"}}, "duration": {"fast": {"value": "180ms", "evidence": "measured", "note": "--animation-180; 31 transitions (buttons, colour, translate)"}, "base": {"value": "250ms", "evidence": "measured", "note": "--animation-250; accordion padding, transforms"}, "slow": {"value": "400ms", "evidence": "measured", "note": "--animation-400; section background swaps"}}, "easing": {"standard": {"value": "ease-out", "evidence": "measured", "note": "paired with 180ms"}, "enter": {"value": "ease", "evidence": "measured", "note": "paired with 250ms"}, "emphasis": {"value": "cubic-bezier(0.8, 0, 0.2, 1)", "evidence": "measured", "note": "paired with 400ms"}}, "opacity": {"disabled": {"value": "0.4", "evidence": "inferred", "note": "no disabled control on the captured pages"}}}, "themes": ["dark"], "references": ["reference/www-figma-com-downloads-chrome-extension-light.png"]};
+const $ = (s) => document.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'style') el.style.cssText = v; else if (k === 'class') el.className = v; else el.setAttribute(k, v); } kids.flat().forEach((k) => el.append(k instanceof Node ? k : document.createTextNode(k))); return el; };
+const ev = (t) => t.evidence ? h('i', { class: `ev ${t.evidence}` }, t.evidence) : '';
+const src = (t) => (DSE.mode === 'combined' && t.source) ? h('span', { class: 'chrome' }, ` · from ${DSE.sources[t.source] ? t.source : t.source}`) : '';
+const tok = (g) => DSE.tokens[g] || {};
+
+// resolve a CSS colour (incl. var()) to rgb for contrast checks
+const probe = h('div', { style: 'display:none' }); document.body.append(probe);
+function rgb(css) { probe.style.color = ''; probe.style.color = css; const m = getComputedStyle(probe).color.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; }
+function lum([r, g, b]) { const f = (c) => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); }
+function contrast(a, b) { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); }
+
+function render() {
+  $('#title').textContent = `${DSE.name} · ${DSE.mode === 'combined' ? 'combined system' : 'extracted system'}`;
+  if (DSE.themes.includes('dark')) {
+    $('#themeToggle').replaceChildren(h('button', { class: 'toggle', id: 'tt' }, 'toggle dark'));
+    $('#tt').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; render(); };
+  }
+  if (DSE.references.length) {
+    $('#layout').classList.add('with-ref'); $('#ref').hidden = false;
+    if (!$('#ref img')) DSE.references.forEach((r) => $('#ref').append(h('img', { src: r, alt: 'reference screenshot' })));
+  }
+  // alerts from semantic colours, if any
+  const alerts = $('#alerts'); alerts.replaceChildren();
+  for (const s of ['success', 'warning', 'error', 'info']) if (tok('color')[s]) {
+    alerts.append(h('div', { class: 'dse-alert', style: `border-color:var(--color-${s});background:color-mix(in srgb, var(--color-${s}) 10%, var(--color-bg, #fff));` }, `${s[0].toUpperCase() + s.slice(1)} message`));
+  }
+  // colours
+  const bg = rgb('var(--color-bg, #fff)');
+  const cbox = $('#colors'); cbox.replaceChildren();
+  for (const [name, t] of Object.entries(tok('color'))) {
+    const c = rgb(`var(--color-${name})`);
+    const against = name.startsWith('on-') && tok('color')[name.slice(3)] ? rgb(`var(--color-${name.slice(3)})`) : bg;
+    const cr = c && against ? contrast(c, against) : null;
+    const textish = /text|link|accent|success|warning|error|info|^on-/.test(name);
+    cbox.append(h('div', { class: 'sw' },
+      h('div', { class: 'chip', style: `background:var(--color-${name})` }, cr && textish ? h('b', {}, `${cr.toFixed(2)}:1 ${cr >= 4.5 ? 'AA' : cr >= 3 ? 'AA large' : 'fail'}${name.startsWith('on-') ? ' on ' + name.slice(3) : ''}`) : ''),
+      h('div', { class: 'meta' }, h('span', { class: 'name' }, name), h('span', { class: 'chrome' }, String(t.value)), h('span', {}, ev(t), src(t)), t.note ? h('span', { class: 'chrome' }, t.note) : '')));
+  }
+  // type
+  const fam = Object.entries(tok('font-family')).map(([n, t]) => `${n}: ${t.value}`).join('   ·   ');
+  $('#families').textContent = fam || 'no font-family tokens';
+  const tbox = $('#type'); tbox.replaceChildren();
+  const sizes = Object.entries(tok('font-size')).sort((a, b) => parseFloat(b[1].value) - parseFloat(a[1].value));
+  for (const [name, t] of sizes) {
+    const big = parseFloat(t.value) >= 20;
+    const lh = big ? 'var(--line-height-tight, 1.15)' : 'var(--line-height-body, 1.5)';
+    tbox.append(h('div', { class: 'typerow' },
+      h('div', { class: 'chrome' }, `${name} · ${t.value}`, h('br'), ev(t), src(t)),
+      h('div', { class: 'sample', style: `font-size:var(--font-size-${name});line-height:${lh};font-family:${big ? 'var(--font-family-heading, inherit)' : 'var(--font-family-body, inherit)'};font-weight:${big ? 'var(--font-weight-heading, 600)' : 'var(--font-weight-regular, 400)'}` }, big ? 'Sphinx of black quartz, judge my vow' : 'The five boxing wizards jump quickly. 0123456789')));
+  }
+  for (const [g, label] of [['font-weight', 'weight'], ['line-height', 'line-height'], ['letter-spacing', 'tracking']]) {
+    const items = Object.entries(tok(g)); if (!items.length) continue;
+    tbox.append(h('div', { class: 'chrome', style: 'margin-top:12px' }, `${label}: ` + items.map(([n, t]) => `${n} ${t.value} (${t.evidence})`).join('  ·  ')));
+  }
+  // space
+  const sbox = $('#space'); sbox.replaceChildren();
+  for (const [name, t] of Object.entries(tok('space'))) sbox.append(h('div', { class: 'bar' }, h('span', { class: 'chrome' }, `${name} · ${t.value} `, ev(t)), h('span', { class: 'fill', style: `width:var(--space-${name})` })));
+  // shape
+  const shbox = $('#shape'); shbox.replaceChildren();
+  for (const [name, t] of Object.entries(tok('radius'))) shbox.append(h('div', { class: 'box' }, h('div', { class: 'shape', style: `border-radius:var(--radius-${name})` }), h('span', { class: 'chrome' }, `radius ${name} · ${t.value} `, ev(t))));
+  for (const [name, t] of Object.entries(tok('shadow'))) shbox.append(h('div', { class: 'box' }, h('div', { class: 'shape', style: `box-shadow:var(--shadow-${name});border-color:transparent;border-radius:var(--radius-md, 8px)` }), h('span', { class: 'chrome' }, `shadow ${name} `, ev(t))));
+  // motion
+  const mbox = $('#motion'); mbox.replaceChildren();
+  const durs = Object.entries(tok('duration')); const eases = Object.entries(tok('easing'));
+  if (!durs.length) $('#motionSec').hidden = true;
+  for (const [dn, d] of durs) for (const [en, e] of (eases.length ? eases : [['ease', { value: 'ease' }]])) {
+    mbox.append(h('div', {}, h('div', { class: 'track' }, h('div', { class: 'dot', style: `transition:left var(--duration-${dn}) ${eases.length ? `var(--easing-${en})` : 'ease'}` })), h('div', { class: 'chrome', style: 'margin-top:6px' }, `${dn} ${d.value} · ${en}`)));
+  }
+}
+render();
+</script>
+</body>
+</html>

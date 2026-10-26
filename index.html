@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Abseil — fonts and images from any page</title>
+  <meta name="description" content="Abseil is a Chrome extension that rappels into the page you're on and brings back its fonts, its images, a whole Pinterest board or every image in a Behance project." />
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" />
+  <link rel="stylesheet" href="design-system/fonts/calibre.css" />
+  <link rel="stylesheet" href="design-system/tokens.css" />
+  <link rel="stylesheet" href="assets/popup-mock.css" />
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="#top" aria-label="Abseil home">
+        <img src="assets/logo.svg" alt="" width="30" height="26" />
+        <span>Abseil</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#tools">Tools</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="button button-primary button-sm" href="#install">Install</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">Chrome extension</p>
+        <h1 class="hero-title">Rappel into any page.<br />Come back with what you need.</h1>
+        <p class="hero-lead">
+          Abseil is one toolbar icon for the fonts, images and boards worth keeping.
+          Click it and it shows the right tool for the page you're on.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#install">Install Abseil</a>
+          <a class="button button-secondary" href="#demo">Try the live demo</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live demo -->
+    <section class="demo-band" id="demo" aria-labelledby="demo-title">
+      <div class="wrap">
+        <div class="demo-head">
+          <h2 class="visually-hidden" id="demo-title">Live demo</h2>
+          <p class="demo-hint">Pick a page. The popup below is the real interface — click around.</p>
+          <div class="ctx-switch" role="tablist" aria-label="Page the browser is on">
+            <button type="button" role="tab" class="ctx" data-ctx="web" aria-selected="true">Any website</button>
+            <button type="button" role="tab" class="ctx" data-ctx="pinterest" aria-selected="false">Pinterest board</button>
+            <button type="button" role="tab" class="ctx" data-ctx="behance" aria-selected="false">Behance project</button>
+            <button type="button" role="tab" class="ctx" data-ctx="browser" aria-selected="false">Browser page</button>
+          </div>
+        </div>
+
+        <div class="browser" data-ctx="web">
+          <div class="browser-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="url" id="demo-url">fieldnotes.studio/journal/rope-access</span>
+            <span class="ext-icon" aria-hidden="true"><img src="assets/icon.svg" alt="" width="18" height="18" /></span>
+          </div>
+          <div class="browser-body">
+            <div class="page-skeleton" id="demo-page" aria-hidden="true"></div>
+            <div class="popup-anchor">
+              <div class="abs-popup" id="demo-popup" role="region" aria-label="Abseil popup (demo)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tools -->
+    <section class="tools-band" id="tools" aria-labelledby="tools-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Four tools, one icon</p>
+          <h2 class="section-title" id="tools-title">It knows where you are.</h2>
+        </div>
+        <div class="tool-grid">
+          <article class="tool">
+            <span class="chip">Any website</span>
+            <h3>Fonts</h3>
+            <p>Every family and file on the page — woff2, woff, ttf, otf, eot — with a live preview, where it's served from, and a Google tag that links to the specimen. Take one file, or a whole family into its own folder.</p>
+            <button type="button" class="text-link" data-try="web:fonts">Try it in the demo <span aria-hidden="true">↑</span></button>
+          </article>
+          <article class="tool">
+            <span class="chip">Any website</span>
+            <h3>Images</h3>
+            <p>Every image, CSS background, icon and preview, with thumbnails. Hide the small stuff, open one in a tab, or take the lot.</p>
+            <button type="button" class="text-link" data-try="web:images">Try it in the demo <span aria-hidden="true">↑</span></button>
+          </article>
+          <article class="tool">
+            <span class="chip">Pinterest board</span>
+            <h3>Whole boards</h3>
+            <p>Every pin at full resolution. Avatars, UI images and “more like this” suggestions are skipped. Keeps going after you close the popup.</p>
+            <button type="button" class="text-link" data-try="pinterest">Try it in the demo <span aria-hidden="true">↑</span></button>
+          </article>
+          <article class="tool">
+            <span class="chip">Behance project</span>
+            <h3>Whole projects</h3>
+            <p>Every image in a project, fetched at the original upload size. Related projects, “more by” thumbnails and avatars stay behind.</p>
+            <button type="button" class="text-link" data-try="behance">Try it in the demo <span aria-hidden="true">↑</span></button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how" id="how" aria-labelledby="how-title">
+      <div class="wrap how-inner">
+        <div class="section-head">
+          <p class="eyebrow">How it picks a tool</p>
+          <h2 class="section-title" id="how-title">Click once. The page decides.</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-num">01</span>
+            <h3>Click the icon</h3>
+            <p>Abseil looks at the address of the tab you're on — nothing else.</p>
+          </li>
+          <li>
+            <span class="step-num">02</span>
+            <h3>Specific tools first</h3>
+            <p>A Pinterest board or a Behance project gets its own downloader.</p>
+          </li>
+          <li>
+            <span class="step-num">03</span>
+            <h3>Everything else</h3>
+            <p>Any other site gets Fonts and Images, side by side as tabs.</p>
+          </li>
+        </ol>
+
+        <div class="table-wrap">
+          <table class="route-table">
+            <thead>
+              <tr><th scope="col">Page</th><th scope="col">Tool</th><th scope="col">Saves to</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Pinterest board</td><td>Pinterest</td><td><code>Downloads/Abseil/Pinterest/&lt;board&gt;/</code></td></tr>
+              <tr><td>Behance project</td><td>Behance</td><td><code>Downloads/Abseil/Behance/&lt;project&gt;/</code></td></tr>
+              <tr><td>Any other website</td><td>Fonts</td><td><code>Downloads/Abseil/Fonts/&lt;family&gt;/</code></td></tr>
+              <tr><td>Any other website</td><td>Images</td><td><code>Downloads/Abseil/Images/&lt;site&gt;/</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy -->
+    <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap privacy-inner">
+        <p class="eyebrow eyebrow-on-dark">Privacy</p>
+        <h2 class="privacy-title" id="privacy-title">No servers. No analytics.<br />No network calls of its own.</h2>
+        <p class="privacy-lead">
+          Abseil only acts when you open the popup — or, on Pinterest and Behance, when you press
+          download. Everything happens in your browser and lands in your Downloads folder.
+        </p>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section class="install" id="install" aria-labelledby="install-title">
+      <div class="wrap install-inner">
+        <div class="section-head">
+          <p class="eyebrow">Install</p>
+          <h2 class="section-title" id="install-title">Four steps, about a minute.</h2>
+          <p class="section-lead">Works in Chrome, Edge, Brave and other Chromium browsers.</p>
+        </div>
+        <ol class="install-steps">
+          <li><span class="step-num">01</span><p>Open <code>chrome://extensions</code>.</p></li>
+          <li><span class="step-num">02</span><p>Turn on <strong>Developer mode</strong>, top right.</p></li>
+          <li><span class="step-num">03</span><p>Click <strong>Load unpacked</strong> and choose the <code>extension</code> folder.</p></li>
+          <li><span class="step-num">04</span><p>Pin <strong>Abseil</strong> to the toolbar.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-inner">
+        <h2 class="section-title" id="faq-title">FAQ</h2>
+        <div class="faq-list">
+          <details>
+            <summary>Does Abseil send anything anywhere?</summary>
+            <p>No. It has no servers and makes no network calls of its own. It reads the page you're on, locally, and saves the files you choose.</p>
+          </details>
+          <details>
+            <summary>Why does it need access to all sites?</summary>
+            <p>To read <code>@font-face</code> rules from cross-origin frames and stylesheets, preview fonts, and read image grids on Pinterest and Behance. Nothing it reads leaves your browser.</p>
+          </details>
+          <details>
+            <summary>Why don't some fonts show a file size?</summary>
+            <p>Sizes only show for same-origin fonts and for servers that allow timing information. Many CDNs don't — the file still downloads.</p>
+          </details>
+          <details>
+            <summary>Can I use what I download?</summary>
+            <p>Abseil is for personal archiving. Fonts and images belong to their creators, and their licences still apply.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="logo" href="#top" aria-label="Abseil home">
+        <img src="assets/logo.svg" alt="" width="30" height="26" />
+        <span>Abseil</span>
+      </a>
+      <p class="footer-note"><em>Abseil</em> — to descend on a rope. For personal archiving; fonts and images belong to their creators.</p>
+    </div>
+  </footer>
+
+  <script src="assets/demo.js"></script>
+</body>
+</html>

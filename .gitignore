@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+.env*
+!.env.example
+
+# raw output from the design-system extraction (regenerable, ~3 MB)
+design-system/.extraction/
