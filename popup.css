@@ -358,6 +358,14 @@ body {
 .gal-status.done { color: var(--good); }
 .gal-status.fail { color: var(--bad); }
 
+/* screenshot: filename example in the hero */
+.ss-name {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+  word-break: break-all;
+}
+
 /* scrollbars */
 .list::-webkit-scrollbar,
 .gal::-webkit-scrollbar { width: 10px; }

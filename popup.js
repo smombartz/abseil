@@ -81,7 +81,10 @@ async function main() {
   // Specific tools win; the fallback page tools (Fonts, Images) only run when
   // nothing else claims the page, so a catch-all can't shadow a specific module.
   const specific = MODULES.filter((m) => !m.fallback).find(matches);
-  const mods = specific ? [specific] : MODULES.filter((m) => m.fallback && matches(m));
+  // `everywhere` tools (Screenshot) sit next to a specific tool as an extra tab.
+  const mods = specific
+    ? [specific, ...MODULES.filter((m) => m.everywhere && matches(m))]
+    : MODULES.filter((m) => m.fallback && matches(m));
   if (!mods.length) {
     showBoot(
       "Abseil has nothing to grab here.<br><span style='color:var(--muted);font-size:11px'>Open a normal website (for fonts and images), a Pinterest board, or a Behance project.</span>"
@@ -100,7 +103,8 @@ async function main() {
     mountInto(mods[0], viewEl, barActionsEl, base);
     return;
   }
-  mountTabs(mods, base);
+  // On a specific tool's page (Pinterest, Behance) always open on that tool.
+  mountTabs(mods, base, !specific);
 }
 
 // Mount a module into its own view + header-action containers, reporting a
@@ -119,11 +123,11 @@ function mountInto(mod, view, barActions, base) {
 // Several page tools share the page: show them as header pills that act like
 // tabs. Each tool gets its own pane + header-action slot, mounted lazily on
 // first visit and kept alive after, so switching back doesn't rescan the page.
-function mountTabs(mods, base) {
+function mountTabs(mods, base, remember = true) {
   const panes = new Map(); // id -> { pane, slot, btn }
   let saved = null;
   try {
-    saved = localStorage.getItem(TAB_KEY);
+    if (remember) saved = localStorage.getItem(TAB_KEY);
   } catch {
     /* storage unavailable */
   }
@@ -141,7 +145,7 @@ function mountTabs(mods, base) {
       }
     }
     try {
-      localStorage.setItem(TAB_KEY, id);
+      if (remember) localStorage.setItem(TAB_KEY, id);
     } catch {
       /* storage unavailable */
     }

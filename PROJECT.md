@@ -11,4 +11,5 @@ Abseil — one Chrome (Manifest V3) extension that pulls assets out of the curre
 - Pinterest board → download every pin at full resolution
 - Behance project → download every project image at full resolution
 - Any other site → Fonts tab (list/download woff2, woff, ttf, otf, eot) and Images tab (thumbnails, open or download)
+- Screenshot tab on every web page (also next to Pinterest/Behance): visible area or full page, saved as `<host>-<YYYYMMDD>_<HHMM>.png`
 - Pluggable capability modules in `modules/` (registered in `modules/registry.js`)

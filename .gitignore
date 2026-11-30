@@ -5,3 +5,6 @@
 *.swp
 *~
 Thumbs.db
+
+# Packaged builds (./package.sh)
+dist/

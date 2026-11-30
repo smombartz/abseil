@@ -10,11 +10,14 @@ where you are:
 
 - **Pinterest board** → download every pin at full resolution.
 - **Behance project** → download every image in the project at full resolution.
-- **Any other website** → two tabs in the header:
+- **Any other website** → three tabs in the header:
   - **Fonts** — list and download the page's fonts (woff2, woff, ttf, otf, eot). The
     summary shows where families are served from (Google, Adobe, Bunny, self-hosted, or
     another host), and Google Fonts families get a **Google** tag linking to their specimen page.
   - **Images** — list every image (with thumbnails) and open each in a new tab or download it.
+  - **Screenshot** — save the visible area or the full page as a PNG named after the site and
+    the time, e.g. `listenlabs.org-20261130_1452.png`. Also offered as a second tab on
+    Pinterest and Behance.
 
 > *Abseil* = to descend on a rope. Abseil rappels down into a page, grabs what's
 > worth keeping, and brings it back up.
@@ -45,6 +48,16 @@ downloader — and is built to grow: adding a new capability is a drop-in.
 
 Works in Chrome, Edge, Brave, and other Chromium browsers.
 
+### Packaged build
+
+```bash
+./package.sh
+```
+
+Writes `dist/abseil-<version>.zip` (version from `manifest.json`) with only the runtime files: no
+docs, design system or dev scripts. Unzip it and **Load unpacked** the `abseil-<version>` folder, or
+upload the zip as-is to the Chrome Web Store. `dist/` is git-ignored.
+
 ### Dev browser (one command)
 
 ```bash
@@ -71,7 +84,8 @@ tried first; **Fonts** and **Images** are `fallback` modules, so they run anywhe
 more specific tool doesn't claim the page. A small badge in the header shows which tool is
 active; on an ordinary page it becomes a pair of pills that switch between the fallback
 tools like tabs (arrow keys work, each tab is mounted lazily and kept alive, and the last
-one used is remembered). Browser-internal pages (`chrome://`, the Web Store, `view-source:`) show
+one used is remembered). **Screenshot** is also marked `everywhere`, so on Pinterest and
+Behance it joins the specific tool as a second tab (those pages always open on their own tool). Browser-internal pages (`chrome://`, the Web Store, `view-source:`) show
 a friendly "can't run here" note instead.
 
 | Page | Tool shown | Downloads to |
@@ -80,6 +94,7 @@ a friendly "can't run here" note instead.
 | `*.behance.net` project | Behance | `Downloads/Abseil/Behance/<project>/` |
 | any other website | Fonts | `Downloads/Abseil/Fonts/` (a family's "Download all": `Fonts/<family>/`) |
 | any other website | Images | `Downloads/Abseil/Images/<site>/` |
+| any web page | Screenshot | `Downloads/Abseil/Screenshots/<host>-<YYYYMMDD>_<HHMM>.png` |
 
 ## Architecture
 
@@ -107,6 +122,10 @@ extension/
       view.js              popup UI (a tab next to Fonts) — shares the Fonts card styles
       collector.js         injected into each page frame; finds <img>, srcset, CSS bgs, icons
       background.js        download handler (extension from URL, data: MIME, or HEAD)
+    screenshot/
+      view.js              popup UI (Visible area / Full page) — shares .gal* styles
+      background.js        captureVisibleTab; full page = scroll, capture, stitch on OffscreenCanvas
+      name.js              <host>-<YYYYMMDD>_<HHMM>.png, shared by the view and the SW
   icons/                   toolbar icons: PNGs rendered from icons/icon-rounded.svg (icon.svg with rounded corners)
   icon.svg                 app icon / favicon: white mark on #F06543 (also shown in this README and the popup header)
   logo.svg                 standalone logo mark (black, transparent background)
@@ -114,7 +133,7 @@ extension/
 ```
 
 **Message protocol.** Every runtime message carries a `module` field
-(`"fonts"` / `"images"` / `"pinterest"` / `"behance"`). `background.js` is a thin router that
+(`"fonts"` / `"images"` / `"pinterest"` / `"behance"` / `"screenshot"`). `background.js` is a thin router that
 dispatches to that module's `handle()`, so modules never collide on a `type`.
 Two injection styles are used deliberately:
 
@@ -152,7 +171,7 @@ No other file needs to change — the shell, theme, and router are module-agnost
 |---|---|
 | `activeTab` + `scripting` | Inject the font collector into the page you're looking at, on demand. |
 | `downloads` | Save the files you choose. |
-| `host_permissions: <all_urls>` | Read `@font-face` rules from cross-origin frames/stylesheets, preview fonts, and (for Pinterest/Behance) read image grids. Nothing is sent anywhere — all processing is local. |
+| `host_permissions: <all_urls>` | Read `@font-face` rules from cross-origin frames/stylesheets, preview fonts, (for Pinterest/Behance) read image grids, and capture the tab for screenshots. Nothing is sent anywhere — all processing is local. |
 
 Abseil has no servers, no analytics, and no network calls of its own. It only
 acts when you open the popup (or, on Pinterest/Behance, when you press **Download**).
@@ -177,6 +196,13 @@ acts when you open the popup (or, on Pinterest/Behance, when you press **Downloa
   at `/source/` (the original upload) with the displayed rendition as a fallback.
   If Behance changes its CDN/DOM, the URL rewrite and selectors live in
   `modules/behance/content.js`.
+
+- **Screenshot:** the full page is captured by scrolling one screen at a time (Chrome allows
+  two captures a second, so a long page takes a few seconds) and stitching the frames. Fixed and
+  sticky elements (headers, cookie bars) are hidden after the first frame so they don't repeat;
+  scrollbars are hidden while capturing. Pages that scroll an inner panel instead of the page
+  itself come out as one screen. Very long pages stop at 25,000 CSS px, and huge images are
+  scaled down to fit Chrome's canvas limit. Switching tabs mid-capture stops it.
 
 For personal archiving — fonts and images belong to their creators.
 ```

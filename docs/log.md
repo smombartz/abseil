@@ -1,5 +1,54 @@
 # Change log
 
+## 2026-11-30 - Screenshot tool (visible area or full page)
+
+**Session:** `903044e8-cb11-4f58-904d-8910456b9bca`
+
+**What Changed:**
+- New `modules/screenshot/` module: a **Screenshot** tab with "Visible area" and "Full page" buttons
+- Saves to `Downloads/Abseil/Screenshots/<host>-<YYYYMMDD>_<HHMM>.png` (local time, `www.` dropped), e.g. `listenlabs.org-20261130_1452.png`; the popup previews the name and offers "Show in Finder"
+- Visible area: `chrome.tabs.captureVisibleTab`. Full page: the service worker scrolls the page a screen at a time (≥550 ms apart, Chrome's 2 captures/sec limit), hides scrollbars and, after the first frame, fixed/sticky elements, then stitches the PNG frames on an `OffscreenCanvas` and restores the page. Caps at 25,000 CSS px and scales down to fit Chrome's canvas limits. Runs in the service worker, so it finishes if the popup closes; a reopened popup shows its progress. Stops if you switch tabs
+- New registry flag `everywhere`: Screenshot is a fallback tab on normal sites and an extra tab next to Pinterest/Behance. On those pages the popup always opens on the specific tool (the remembered tab only applies to the Fonts/Images/Screenshot set)
+- No new permissions (`<all_urls>` already covers `captureVisibleTab`)
+- README, PROJECT.md, roadmap and plan (`docs/plans/2026-11-30-screenshot.md`) updated
+
+**Why:**
+- Feature request: take a screenshot of the visible area or the full page, named after the URL and the date/time
+
+**Files Modified:**
+- `modules/screenshot/view.js`, `modules/screenshot/background.js`, `modules/screenshot/name.js` (new)
+- `modules/registry.js`
+- `background.js`
+- `popup.js`
+- `popup.css`
+- `README.md`
+- `PROJECT.md`
+- `.dashcode/roadmap.json`
+- `docs/plans/2026-11-30-screenshot.md` (new)
+- `docs/log.md`
+
+---
+
+## 2026-11-22 - Packaging script for an installable zip
+
+**Session:** `f1fb8abb-d908-43d7-b06d-e1868fd44154`
+
+**What Changed:**
+- New `package.sh`: copies the runtime files (manifest, background, popup, `icon.svg`, `icons/*.png`, every `modules/**/*.js`) into `dist/abseil-<version>/` and zips it to `dist/abseil-<version>.zip`. Checks that every file the manifest names is in the package
+- `dist/` added to `.gitignore`
+- README: "Packaged build" section
+
+**Why:**
+- There was no packaged version to install or share; the only way in was loading the whole repo unpacked. The zip is also the format the Chrome Web Store takes
+
+**Files Modified:**
+- `package.sh` (new)
+- `.gitignore`
+- `README.md`
+- `docs/log.md`
+
+---
+
 ## 2026-10-25 - Fonts: family downloads go into a per-family subfolder
 
 **Session:** `86723d30-f1e1-43e8-a761-78c5a890cc99`
