@@ -1,5 +1,25 @@
 # Change log
 
+## 2027-01-01 - Version 1.0.1 download on the install section
+
+**Session:** `1d24c941-1a62-4dc3-8aaa-aaf99b6cbca7`
+
+**What Changed:**
+- Added `downloads/abseil-1.0.1.zip`, the packaged extension from `../abseil/package.sh` (runtime files only)
+- Install section: a "Download Abseil 1.0.1 (.zip)" button and a version line under the lead
+- Install step 03 now says to choose the unzipped `abseil-1.0.1` folder instead of `extension`
+- Added `.download` and `.download-meta` styles to `assets/site.css`
+
+**Why:**
+- Visitors need the current version of the extension, packaged for "Load unpacked"; the old step pointed at an `extension` folder that the zip does not contain
+
+**Files Modified:**
+- `index.html`
+- `assets/site.css`
+- `downloads/abseil-1.0.1.zip` (new)
+
+---
+
 ## 2026-10-25 - Tools label shortened and set in white
 
 **Session:** `38101576-bc7b-4b5c-933a-9c3361a85598`
