@@ -1,5 +1,23 @@
 # Change log
 
+## 2027-01-01 - DashCode Start only serves the landing page
+
+**Session:** `60a43190-ffff-4077-b48b-80d917bf8ad4`
+
+**What Changed:**
+- DashCode project `abseil`: removed the `chrome` process (`bash dev-browser.sh`, port 9222). `site` is the only process left, and the note says how to open the test browser by hand
+- `dev-browser.sh`: comment updated to match. The script works as before
+
+**Why:**
+- Start always runs every process, so viewing the landing page also opened the extension's test browser
+
+**Files Modified:**
+- `dev-browser.sh` - comment
+- `docs/plans/2027-01-01-one-repo.md` - step 8 note
+- `docs/log.md` - this entry
+
+---
+
 ## 2027-01-01 - After the repo merge: first build, DashCode accent, old repo archived
 
 **Session:** `60a43190-ffff-4077-b48b-80d917bf8ad4`

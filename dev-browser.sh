@@ -10,8 +10,8 @@
 # inside this folder either, which Chrome loads as the extension). It persists, so Pinterest /
 # Behance logins and the pinned toolbar icon survive restarts.
 #
-# Used by the Mission Control dashboard (`bash dev-browser.sh`, readiness probe on the CDP port);
-# runs standalone just as well. Dev-only helper — exclude it when zipping for the Web Store.
+# Run it by hand from the repo root. It is not part of the DashCode project, whose Start button
+# only serves the landing page. Dev-only helper — exclude it when zipping for the Web Store.
 set -euo pipefail
 
 EXT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
