@@ -1,5 +1,22 @@
 # Change log
 
+## 2027-01-01 - Vercel project builds from site/ in the abseil repo
+
+**Session:** `b0fb95b1-1955-482d-88b1-50499f3acf24`
+
+**What Changed:**
+- Vercel project `abseil`: Root Directory set to `site`, and "Include source files outside of the Root Directory in the Build Step" turned on (`sourceFilesOutsideRootDirectory: true`)
+- The Git link is `smombartz/abseil`, production branch `main` (switched in the Vercel dashboard before this change; confirmed through the Vercel API)
+- The live site and the zip still return 200. No new deployment was started by the change
+
+**Why:**
+- The site is in `site/` of this repo. Vercel has to build from there, and the outside-root option lets the build read the shared files around it
+
+**Files Modified:**
+- `docs/log.md` - this entry
+
+---
+
 ## 2027-01-01 - Vercel project renamed to abseil
 
 **Session:** `b0fb95b1-1955-482d-88b1-50499f3acf24`
