@@ -31,7 +31,7 @@ The popup shows the right tool for where you are. Unpacked extension, no build s
 The static marketing page for Abseil. Plain HTML + CSS + a little vanilla JS, no build step, no
 dependencies. Open `site/index.html` directly, or run `dashcode-serve site` (port 3007).
 
-- **Deploy:** Vercel project `abseil-landing` (team Studio M) serves the `site/` folder
+- **Deploy:** Vercel project `abseil` (was `abseil-landing`; same project ID) serves the `site/` folder
   (Root Directory `site`) from this repo. Pushes to `main` deploy production; other branches get previews.
 - **Styling:** use the tokens in `site/design-system/tokens.css`, not raw values.
   `site/design-system/DESIGN.md` explains the system.

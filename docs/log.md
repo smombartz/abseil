@@ -1,5 +1,24 @@
 # Change log
 
+## 2027-01-01 - Vercel project renamed to abseil
+
+**Session:** `b0fb95b1-1955-482d-88b1-50499f3acf24`
+
+**What Changed:**
+- Vercel project `abseil-landing` renamed to `abseil` (same project ID `prj_lul7urmRlkVlTQE1xWwBbUiFc571`, so the dashboard URL is `vercel.com/mombartz/abseil`)
+- Domains and the production deployment are unchanged; `abseil.vercel.app` and the zip URL return 200
+- `PROJECT.md` and the local `site/.vercel/project.json` now use the new name
+
+**Why:**
+- The project should match the repo name now that the site lives in `abseil`
+
+**Files Modified:**
+- `PROJECT.md` - project name
+- `docs/plans/2027-01-01-one-repo.md` - step 7c
+- `docs/log.md` - this entry
+
+---
+
 ## 2027-01-01 - One repo: landing page moved into site/
 
 **Session:** `b0fb95b1-1955-482d-88b1-50499f3acf24`
