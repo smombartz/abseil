@@ -1,9 +1,9 @@
 // Abseil landing — live popup demo.
 //
-// Rebuilds the extension popup (same markup and class names as extension/popup.js
-// and modules/*/view.js, styled by the scoped assets/popup-mock.css) and fakes the
-// browser side: the page context, the font/image scan and the downloads. Nothing
-// is actually downloaded.
+// Rebuilds the extension popup (same markup and class names as popup.js and
+// modules/*/view.js, styled by the scoped assets/popup-mock.css) and fakes the
+// browser side: the page context, the scans, the copies, the captures and the
+// downloads. Nothing is actually downloaded, copied or captured.
 "use strict";
 
 (() => {
@@ -24,8 +24,55 @@
     browser: { url: "chrome://extensions" },
   };
 
-  let pageTab = "fonts"; // remembered Fonts/Images tab, like abseil:pageTab
-  let timers = []; // running fake jobs, cleared on context switch
+  // Tabs on an ordinary web page, in registry order.
+  const WEB_TABS = [
+    { id: "fonts", label: "Fonts" },
+    { id: "images", label: "Images" },
+    { id: "colors", label: "Colors" },
+    { id: "screenshot", label: "Screenshot" },
+  ];
+
+  // Page tools with a filter. `where` says whether the switch sits in the summary row or the header.
+  const PAGE_TOOLS = {
+    fonts: {
+      build: (on) => fontsPane(on),
+      toggle: { label: "Used only", title: "Only show fonts that actually render on the page", where: "summary" },
+    },
+    images: {
+      build: (on) => imagesPane(on),
+      toggle: { label: "Hide small", title: `Hide icons and images smaller than ${SMALL_PX}px`, where: "summary" },
+    },
+    colors: {
+      build: (on) => colorsPane(on),
+      toggle: { label: "Used only", title: "Only show colors that are visible on the page", where: "header" },
+    },
+  };
+
+  const GALLERIES = {
+    pinterest: {
+      badge: "Pinterest",
+      title: "Pinterest board",
+      sub: "Download every pin at full resolution. Avatars, UI images, and “more like this” suggestions are skipped.",
+      startLabel: "Download this board",
+      collecting: "Scrolling to load all pins…",
+      total: 96,
+      idle: "Open a Pinterest board, then hit download.",
+    },
+    behance: {
+      badge: "Behance",
+      title: "Behance project",
+      sub: "Download every image in this project at full resolution. Related projects, “more by” thumbnails, and avatars are skipped.",
+      startLabel: "Download this project",
+      collecting: "Scrolling to load all images…",
+      total: 24,
+      idle: "Open a Behance project, then hit download.",
+    },
+  };
+
+  let pageTab = "fonts"; // remembered page-tool tab, like abseil:pageTab
+  let galleryTab = "tool"; // "tool" or "screenshot" on Pinterest and Behance; reset per context
+  let currentCtx = "web";
+  let timers = []; // running fake jobs, cleared on re-render
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -33,13 +80,15 @@
     if (text != null) n.textContent = text;
     return n;
   };
+  const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+  const pad = (n) => String(n).padStart(2, "0");
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const clearTimers = () => {
     timers.forEach(clearTimeout);
     timers = [];
   };
 
-  // ---- fake download feedback (mirrors the view modules' button states) ----
+  // ---- fake feedback (mirrors the view modules' button states) ----
   function fakeDownload(btn, okText = "Saved") {
     if (btn.disabled) return;
     const original = btn.textContent;
@@ -69,17 +118,27 @@
     }, 1100);
   }
 
+  function fakeCopy(btn) {
+    const original = btn.textContent;
+    btn.textContent = "Copied";
+    btn.classList.add("done");
+    later(() => {
+      btn.textContent = original;
+      btn.classList.remove("done");
+    }, 1600);
+  }
+
   // ---- shell ----
-  function header({ badge, tabs, onTab }) {
+  // With tabs, the wordmark gives way to the tabs, as in the popup. Arrow keys move between tabs.
+  function header({ badge, tabs, current, onTab }) {
     const bar = el("header", "bar");
     const brand = el("div", "brand");
     const icon = el("img");
     icon.src = "assets/icon.svg";
     icon.alt = "";
     icon.width = icon.height = 22;
-    brand.append(icon, el("span", "brand-name", "Abseil"));
+    brand.append(icon);
 
-    if (badge) brand.append(el("span", "badge", badge));
     if (tabs) {
       const list = el("div", "tabs");
       list.setAttribute("role", "tablist");
@@ -88,19 +147,23 @@
         const b = el("button", "badge tab", t.label);
         b.type = "button";
         b.setAttribute("role", "tab");
-        b.setAttribute("aria-selected", String(t.id === pageTab));
-        b.tabIndex = t.id === pageTab ? 0 : -1;
+        b.setAttribute("aria-selected", String(t.id === current));
+        b.tabIndex = t.id === current ? 0 : -1;
         b.addEventListener("click", () => onTab(t.id));
         list.append(b);
       }
       list.addEventListener("keydown", (e) => {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
         e.preventDefault();
-        const next = pageTab === "fonts" ? "images" : "fonts";
-        onTab(next);
-        popup.querySelector('.badge.tab[aria-selected="true"]').focus();
+        const ids = tabs.map((t) => t.id);
+        const i = ids.indexOf(current);
+        onTab(ids[(i + (e.key === "ArrowRight" ? 1 : ids.length - 1)) % ids.length]);
+        popup.querySelector('.badge.tab[aria-selected="true"]')?.focus();
       });
       brand.append(list);
+    } else {
+      brand.append(el("span", "brand-name", "Abseil"));
+      if (badge) brand.append(el("span", "badge", badge));
     }
     const actions = el("div", "bar-actions");
     bar.append(brand, actions);
@@ -115,6 +178,17 @@
     input.addEventListener("change", () => onChange(input.checked));
     lab.append(input, el("span", null, label));
     return lab;
+  }
+
+  function footer(countText, total) {
+    const foot = el("div", "foot");
+    const all = el("button", "btn btn-primary", "Download all");
+    all.type = "button";
+    all.addEventListener("click", () => fakeDownloadAll(all, total));
+    const actions = el("div", "foot-actions");
+    actions.append(all);
+    foot.append(el("span", "foot-count", countText), actions);
+    return foot;
   }
 
   function fileRow({ name, ext, details, thumb, open }) {
@@ -149,21 +223,23 @@
     return row;
   }
 
-  function listView({ summary, cards, footCount, total }) {
-    const frag = document.createDocumentFragment();
-    const sum = el("div", "summary");
-    sum.innerHTML = summary;
-    const list = el("div", "list");
-    cards.forEach((c) => list.append(c));
-    const foot = el("div", "foot");
-    const all = el("button", "btn btn-primary", "Download all");
-    all.type = "button";
-    all.addEventListener("click", () => fakeDownloadAll(all, total));
-    const fa = el("div", "foot-actions");
-    fa.append(all);
-    foot.append(el("span", "foot-count", footCount), fa);
-    frag.append(sum, list, foot);
-    return frag;
+  // A card that opens and closes: the name is the button, and the header and preview toggle too.
+  // Links and buttons inside the header don't toggle it. Closed at first.
+  function collapsible(group, name, areas, files) {
+    name.classList.add("fam-toggle");
+    const apply = () => {
+      files.hidden = !group.open;
+      name.setAttribute("aria-expanded", String(!!group.open));
+    };
+    for (const area of areas) {
+      area.classList.add("card-toggle");
+      area.addEventListener("click", (e) => {
+        if (e.target.closest("a, .btn")) return;
+        group.open = !group.open;
+        apply();
+      });
+    }
+    apply();
   }
 
   // ---- Fonts ----
@@ -191,6 +267,15 @@
       ],
     },
     {
+      // loaded by script with new FontFace(): named from its filename, so it is tagged "network"
+      name: "Canela Deck",
+      css: null,
+      used: false,
+      guessed: true,
+      origin: "commercialtype.com",
+      files: [{ name: "CanelaDeck-Bold-Web.woff2", ext: "WOFF2", details: "700 · 35.5 KB" }],
+    },
+    {
       name: "Field Mono",
       css: null, // declared but never used, so there's nothing to preview
       used: false,
@@ -199,59 +284,65 @@
     },
   ];
 
+  function fontCard(fam) {
+    const card = el("div", "card");
+    const head = el("div", "card-head");
+    const name = el("button", "fam", fam.name);
+    name.type = "button";
+    const tags = el("div", "tags");
+    if (fam.google) {
+      const g = el("a", "tag google", "Google");
+      g.href = "https://fonts.google.com/specimen/Instrument+Serif";
+      g.target = "_blank";
+      g.rel = "noopener";
+      g.title = "Google Fonts — open the specimen page";
+      tags.append(g);
+    }
+    const tag = el("span", "tag" + (fam.used ? " used" : ""), fam.used ? "used" : fam.guessed ? "network" : "declared");
+    if (fam.guessed) tag.title = "Seen on the network only. The name comes from the filename.";
+    tags.append(tag);
+    const famBtn = el("button", "btn btn-dl btn-fam");
+    famBtn.type = "button";
+    if (fam.files.length > 1) {
+      famBtn.textContent = "Download all";
+      famBtn.title = `Download all ${fam.files.length} files of ${fam.name}`;
+      famBtn.addEventListener("click", () => fakeDownload(famBtn, `Saved ${fam.files.length}`));
+    } else {
+      famBtn.textContent = "Download";
+      famBtn.title = `Download ${fam.name}`;
+      famBtn.addEventListener("click", () => fakeDownload(famBtn));
+    }
+    tags.append(famBtn);
+    head.append(name, tags);
+
+    const preview = el("div", "preview", PREVIEW_TEXT);
+    if (fam.css) {
+      preview.style.fontFamily = `${fam.css}, var(--sans)`;
+      document.fonts
+        .load(`22px ${fam.css}`)
+        .then((f) => f.length && preview.classList.add("loaded"))
+        .catch(() => {});
+    }
+    const files = el("div", "files");
+    fam.files.forEach((f) => files.append(fileRow(f)));
+    card.append(head, preview, files);
+    collapsible(fam, name, [head, preview], files);
+    return card;
+  }
+
   function fontsPane(usedOnly) {
     const fams = FAMILIES.filter((f) => !usedOnly || f.used);
     const files = fams.reduce((n, f) => n + f.files.length, 0);
-    const origins = {};
-    fams.forEach((f) => (origins[f.origin] = (origins[f.origin] || 0) + 1));
-    const originText = Object.entries(origins)
-      .map(([o, n]) => `<b>${n}</b> ${o}`)
-      .join(" · ");
-
-    const cards = fams.map((fam) => {
-      const card = el("div", "card");
-      const head = el("div", "card-head");
-      head.append(el("div", "fam", fam.name));
-      const tags = el("div", "tags");
-      tags.append(el("span", "tag" + (fam.used ? " used" : ""), fam.used ? "used" : "declared"));
-      if (fam.google) {
-        const g = el("a", "tag google", "Google");
-        g.href = "https://fonts.google.com/specimen/Instrument+Serif";
-        g.target = "_blank";
-        g.rel = "noopener";
-        g.title = "Google Fonts — open the specimen page";
-        tags.append(g);
-      }
-      if (fam.files.length > 1) {
-        const b = el("button", "btn btn-dl btn-fam", "Download all");
-        b.type = "button";
-        b.title = `Download all ${fam.files.length} files of ${fam.name} into Fonts/${fam.name}/`;
-        b.addEventListener("click", () => fakeDownload(b, `Saved ${fam.files.length}`));
-        tags.append(b);
-      }
-      head.append(tags);
-      const preview = el("div", "preview", PREVIEW_TEXT);
-      if (fam.css) {
-        preview.style.fontFamily = `${fam.css}, var(--sans)`;
-        document.fonts
-          .load(`22px ${fam.css}`)
-          .then((f) => f.length && preview.classList.add("loaded"))
-          .catch(() => {});
-      }
-      const list = el("div", "files");
-      fam.files.forEach((f) => list.append(fileRow(f)));
-      card.append(head, preview, list);
-      return card;
-    });
-
-    return listView({
+    const origins = new Map();
+    fams.forEach((f) => origins.set(f.origin, (origins.get(f.origin) || 0) + 1));
+    const originText = [...origins].map(([o, n]) => `<b>${n}</b> ${o}`).join(", ");
+    return {
       summary:
-        `<b>${fams.length}</b> ${fams.length === 1 ? "family" : "families"} · <b>${files}</b> files` +
+        `<b>${fams.length}</b> ${plural(fams.length, "family", "families")} · <b>${files}</b> ${plural(files, "file")}` +
         (originText ? ` · ${originText}` : ""),
-      cards,
-      footCount: `${files} files`,
-      total: files,
-    });
+      cards: fams.map(fontCard),
+      foot: footer(plural(files, "file"), files),
+    };
   }
 
   // ---- Images (thumbnails are generated SVGs, opened as blob URLs) ----
@@ -309,43 +400,128 @@
       card.append(head, list);
       return card;
     });
-    return listView({
-      summary: `<b>${recs.length}</b> images · <b>${groups.length}</b> sources`,
+    return {
+      summary: `<b>${recs.length}</b> images · <b>${groups.length}</b> ${groups.length === 1 ? "source" : "sources"}`,
       cards,
-      footCount: `${recs.length} images`,
-      total: recs.length,
-    });
-  }
-
-  // ---- Fonts / Images as header tabs ----
-  function mountWeb() {
-    const { bar, actions } = header({
-      tabs: [
-        { id: "fonts", label: "Fonts" },
-        { id: "images", label: "Images" },
-      ],
-      onTab: (id) => {
-        pageTab = id;
-        render("web");
-      },
-    });
-    const view = el("div", "view");
-    const fill = (on) => {
-      view.replaceChildren(pageTab === "fonts" ? fontsPane(on) : imagesPane(on));
+      foot: footer(`${recs.length} images`, recs.length),
     };
-    actions.append(
-      pageTab === "fonts"
-        ? toggle("Used only", "Only show fonts that actually render on the page", fill)
-        : toggle("Hide small", `Hide icons and images smaller than ${SMALL_PX}px`, fill)
-    );
-    fill(false);
-    popup.append(bar, view);
   }
 
-  // ---- Pinterest / Behance gallery downloaders ----
-  function mountGallery({ badge, title, sub, startLabel, collecting, total, idle }) {
-    popup.classList.add("is-compact");
-    const { bar } = header({ badge });
+  // ---- Colors ----
+  const COLORS = {
+    page: [
+      { hex: "#1a1a1a", names: ["--ink"], roles: ["text", "heading"], uses: 31 },
+      { hex: "#f06543", names: ["--accent", "--red-500"], roles: ["background", "button", "link"], uses: 23 },
+      { hex: "#005a58", names: ["--teal-700"], roles: ["text", "border"], uses: 9 },
+      { hex: "#ffffff", names: [], roles: ["background"], uses: 11 },
+      { hex: "#ffede8", names: [], roles: ["background"], uses: 6 },
+      { hex: "#95b9ac", names: [], roles: ["background"], uses: 4 },
+    ],
+    stylesheet: [
+      { hex: "#d9f5f4", names: [], roles: ["background"], uses: 2 },
+      { hex: "#e2e2e2", names: ["--grey-200"], roles: ["border"], uses: 3 },
+      { hex: "#8ab4f8", names: [], roles: ["color"], uses: 1 },
+    ],
+  };
+
+  function colorRow(row, used) {
+    const r = el("div", "file");
+    const swatch = el("div", "swatch");
+    swatch.style.backgroundColor = row.hex;
+    const meta = el("div", "file-meta");
+    const nm = el("div", "file-name", row.hex);
+    if (row.names.length) {
+      nm.append(el("span", "co-var", row.names[0] + (row.names.length > 1 ? ` +${row.names.length - 1}` : "")));
+      nm.title = row.names.join("\n");
+    }
+    const more = row.roles.length - 3;
+    const roles = row.roles.slice(0, 3).join(", ") + (more > 0 ? ` +${more}` : "");
+    const uses = used ? plural(row.uses, "use") : plural(row.uses, "declaration");
+    meta.append(nm, el("div", "file-sub", [roles, uses].join(" · ")));
+    const copy = el("button", "btn btn-dl", "Copy");
+    copy.type = "button";
+    copy.setAttribute("aria-label", `Copy ${row.hex}`);
+    copy.addEventListener("click", () => fakeCopy(copy));
+    r.append(swatch, meta, copy);
+    return r;
+  }
+
+  function colorCard(title, rows, used) {
+    const card = el("div", "card");
+    const head = el("div", "card-head");
+    const tags = el("div", "tags");
+    tags.append(el("span", "tag" + (used ? " used" : ""), String(rows.length)));
+    head.append(el("div", "fam", title), tags);
+    const files = el("div", "files");
+    rows.forEach((r) => files.append(colorRow(r, used)));
+    card.append(head, files);
+    return card;
+  }
+
+  // Export menu: opens upward from the footer button, as in modules/colors/view.js.
+  function colorsFoot(total) {
+    const foot = el("div", "foot");
+    const actions = el("div", "foot-actions");
+    const wrap = el("div", "menu-wrap");
+    const exp = el("button", "btn btn-primary", "Export");
+    exp.type = "button";
+    exp.setAttribute("aria-haspopup", "menu");
+    exp.setAttribute("aria-expanded", "false");
+    const menu = el("div", "menu");
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    const items = [
+      el("button", "menu-item", "Figma swatches (.svg)"),
+      el("button", "menu-item", "CSS variables (.css)"),
+    ];
+    items.forEach((item) => {
+      item.type = "button";
+      item.setAttribute("role", "menuitem");
+      item.addEventListener("click", () => {
+        setOpen(false);
+        fakeDownload(exp);
+      });
+    });
+    menu.append(...items);
+    wrap.append(exp, menu);
+    actions.append(wrap);
+
+    const setOpen = (open) => {
+      menu.hidden = !open;
+      exp.setAttribute("aria-expanded", String(open));
+      if (open) items[0].focus();
+    };
+    exp.addEventListener("click", () => setOpen(menu.hidden));
+    wrap.addEventListener("keydown", (e) => {
+      if (menu.hidden) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        exp.focus();
+      }
+    });
+    wrap.addEventListener("focusout", (e) => {
+      if (!wrap.contains(e.relatedTarget)) setOpen(false);
+    });
+    foot.append(el("span", "foot-count", plural(total, "color")), actions);
+    return foot;
+  }
+
+  function colorsPane(usedOnly) {
+    const groups = [{ title: "On the page", rows: COLORS.page, used: true }];
+    if (!usedOnly) groups.push({ title: "Only in the stylesheet", rows: COLORS.stylesheet, used: false });
+    const total = groups.reduce((n, g) => n + g.rows.length, 0);
+    return {
+      summary:
+        `<b>${COLORS.page.length}</b> on the page` +
+        (usedOnly ? "" : ` · <b>${COLORS.stylesheet.length}</b> only in the stylesheet`),
+      cards: groups.map((g) => colorCard(g.title, g.rows, g.used)),
+      foot: colorsFoot(total),
+    };
+  }
+
+  // ---- Gallery downloaders (Pinterest, Behance) ----
+  function galleryPane({ title, sub, startLabel, collecting, total, idle }) {
     const view = el("div", "view");
     const gal = el("div", "gal");
     const hero = el("div", "gal-hero card");
@@ -361,7 +537,6 @@
     status.setAttribute("role", "status");
     gal.append(hero, actions, status);
     view.append(gal);
-    popup.append(bar, view);
 
     let done = 0;
     let running = false;
@@ -410,6 +585,143 @@
       reveal.textContent = "Opened your Downloads folder (in the real thing)";
       later(() => (reveal.textContent = REVEAL_LABEL), 2200);
     });
+    return view;
+  }
+
+  // ---- Screenshot (any web page) ----
+  function screenshotName(url, date = new Date()) {
+    const host = url.split("/")[0].replace(/^www\./, "");
+    const stamp = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}_${pad(
+      date.getHours()
+    )}${pad(date.getMinutes())}`;
+    return `${host}-${stamp}.png`;
+  }
+
+  function screenshotPane(url) {
+    const name = screenshotName(url);
+    const view = el("div", "view");
+    const gal = el("div", "gal");
+    const hero = el("div", "gal-hero card");
+    hero.append(el("div", "gal-hero-title", "Screenshot"));
+    const sub = el("div", "gal-hero-sub", "Save this page as a PNG, named after the site and the time: ");
+    sub.append(el("span", "ss-name", name));
+    hero.append(sub);
+
+    const actions = el("div", "gal-actions");
+    const visible = el("button", "btn btn-primary gal-btn", "Visible area");
+    const full = el("button", "btn gal-btn", "Full page");
+    const reveal = el("button", "btn gal-btn", REVEAL_LABEL);
+    [visible, full, reveal].forEach((b) => (b.type = "button"));
+    reveal.hidden = true;
+    actions.append(visible, full, reveal);
+
+    const status = el("div", "gal-status");
+    status.setAttribute("role", "status");
+    gal.append(hero, actions, status);
+    view.append(gal);
+
+    const setStatus = (text, kind = "") => {
+      status.textContent = text;
+      status.className = "gal-status" + (kind ? ` ${kind}` : "");
+    };
+    const setBusy = (busy) => {
+      visible.disabled = busy;
+      full.disabled = busy;
+      if (busy) reveal.hidden = true;
+    };
+    const finish = () => {
+      setBusy(false);
+      setStatus(`Saved ${name}`, "done");
+      reveal.hidden = false;
+    };
+
+    visible.addEventListener("click", () => {
+      clearTimers();
+      setBusy(true);
+      setStatus("Capturing…", "busy");
+      later(finish, 500);
+    });
+
+    full.addEventListener("click", () => {
+      clearTimers();
+      setBusy(true);
+      const screens = 4;
+      let n = 0;
+      const step = () => {
+        n += 1;
+        if (n <= screens) {
+          setStatus(`Scrolling the page… ${n} of ${screens}`, "busy");
+          later(step, 350);
+        } else {
+          setStatus("Stitching the screens together…", "busy");
+          later(finish, 600);
+        }
+      };
+      step();
+    });
+
+    reveal.addEventListener("click", () => {
+      reveal.textContent = "Opened your Downloads folder (in the real thing)";
+      later(() => (reveal.textContent = REVEAL_LABEL), 2200);
+    });
+    return view;
+  }
+
+  // ---- mounting ----
+  function mountWeb() {
+    const { bar, actions } = header({
+      tabs: WEB_TABS,
+      current: pageTab,
+      onTab: (id) => {
+        pageTab = id;
+        render(currentCtx);
+      },
+    });
+
+    if (pageTab === "screenshot") {
+      popup.append(bar, screenshotPane(CONTEXTS.web.url));
+      return;
+    }
+
+    const tool = PAGE_TOOLS[pageTab];
+    const view = el("div", "view");
+    const sumText = el("span");
+    const sum = el("div", "summary");
+    const tog = toggle(tool.toggle.label, tool.toggle.title, (on) => fill(on));
+    if (tool.toggle.where === "summary") {
+      sum.classList.add("summary-row");
+      sum.append(sumText, tog);
+    } else {
+      sum.append(sumText);
+      actions.append(tog);
+    }
+
+    // The summary and its switch stay put; only the list and footer are rebuilt.
+    const fill = (on) => {
+      const out = tool.build(on);
+      sumText.innerHTML = out.summary;
+      const list = el("div", "list");
+      list.append(...out.cards);
+      view.replaceChildren(sum, list, out.foot);
+    };
+    fill(false);
+    popup.append(bar, view);
+  }
+
+  function mountGallery(ctx, g) {
+    popup.classList.add("is-compact");
+    const { bar } = header({
+      tabs: [
+        { id: "tool", label: g.badge },
+        { id: "screenshot", label: "Screenshot" },
+      ],
+      current: galleryTab,
+      onTab: (id) => {
+        galleryTab = id;
+        render(ctx);
+      },
+    });
+    popup.append(bar, galleryTab === "screenshot" ? screenshotPane(CONTEXTS[ctx].url) : galleryPane(g));
   }
 
   function mountBrowserPage() {
@@ -452,31 +764,14 @@
     popup.replaceChildren();
     popup.classList.remove("is-compact");
     if (ctx === "web") mountWeb();
-    else if (ctx === "pinterest")
-      mountGallery({
-        badge: "Pinterest",
-        title: "Pinterest board",
-        sub: "Download every pin at full resolution. Avatars, UI images, and “more like this” suggestions are skipped.",
-        startLabel: "Download this board",
-        collecting: "Scrolling to load all pins…",
-        total: 96,
-        idle: "Open a Pinterest board, then hit download.",
-      });
-    else if (ctx === "behance")
-      mountGallery({
-        badge: "Behance",
-        title: "Behance project",
-        sub: "Download every image in this project at full resolution. Related projects, “more by” thumbnails, and avatars are skipped.",
-        startLabel: "Download this project",
-        collecting: "Scrolling to load all images…",
-        total: 24,
-        idle: "Open a Behance project, then hit download.",
-      });
+    else if (GALLERIES[ctx]) mountGallery(ctx, GALLERIES[ctx]);
     else mountBrowserPage();
   }
 
   function setContext(ctx) {
     if (!CONTEXTS[ctx]) return;
+    currentCtx = ctx;
+    galleryTab = "tool";
     ctxButtons.forEach((b) => {
       const on = b.dataset.ctx === ctx;
       b.setAttribute("aria-selected", String(on));
@@ -502,8 +797,12 @@
   document.querySelectorAll("[data-try]").forEach((b) =>
     b.addEventListener("click", () => {
       const [ctx, tab] = b.dataset.try.split(":");
-      if (tab) pageTab = tab;
-      setContext(ctx);
+      if (tab && ctx === "web") pageTab = tab;
+      setContext(ctx); // resets galleryTab, so a gallery tab is set afterwards
+      if (tab && ctx !== "web") {
+        galleryTab = tab;
+        render(ctx);
+      }
       document.getElementById("demo").scrollIntoView({ block: "start" });
     })
   );

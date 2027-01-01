@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Abseil: fonts and images from any page</title>
-  <meta name="description" content="Abseil is a Chrome extension that rappels into the page you're on and brings back its fonts, its images, a whole Pinterest board or every image in a Behance project." />
+  <title>Abseil: fonts, images, colors and screenshots from any page</title>
+  <meta name="description" content="Abseil is a Chrome extension that rappels into the page you're on and brings back its fonts, images and colors, a screenshot, a whole Pinterest board or every image in a Behance project." />
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,8 +40,8 @@
         <p class="eyebrow">Chrome extension</p>
         <h1 class="hero-title">Rappel into any page.<br />Come back with what you need.</h1>
         <p class="hero-lead">
-          Abseil is a single toolbar icon for saving fonts, images and whole boards.
-          Click it and you get the tool that fits the page you're on.
+          Abseil is a single toolbar icon for saving fonts, images, colors, screenshots and whole boards.
+          Click it and you get the tools that fit the page you're on.
         </p>
         <div class="hero-actions">
           <a class="button button-primary" href="#install">Install Abseil</a>
@@ -84,21 +84,27 @@
     <section class="tools-band" id="tools" aria-labelledby="tools-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow eyebrow-on-sage">Four tools</p>
+          <p class="eyebrow eyebrow-on-sage">Six tools</p>
           <h2 class="section-title" id="tools-title">What it brings back.</h2>
         </div>
         <div class="tool-grid">
           <article class="tool">
             <span class="chip">Any website</span>
             <h3>Fonts</h3>
-            <p>Every font family and file on the page (woff2, woff, ttf, otf or eot) with a live preview and the server it comes from. Google Fonts families link to their specimen page. Save a single file, or a whole family into its own folder.</p>
+            <p>Every font family and file on the page (woff2, woff, ttf, otf or eot) with a live preview and the server it comes from. Families start collapsed, and fonts loaded by JavaScript are named from their filenames. Google Fonts families link to their specimen page. Save a single file, or a whole family into its own folder.</p>
             <button type="button" class="text-link" data-try="web:fonts">Try it in the demo <span aria-hidden="true">↑</span></button>
           </article>
           <article class="tool">
             <span class="chip">Any website</span>
             <h3>Images</h3>
-            <p>Every image, CSS background, icon and preview on the page, shown as thumbnails. Hide the small ones, open any of them in a tab, or take the lot.</p>
+            <p>Every image, CSS background, icon and preview on the page, shown as thumbnails with their dimensions. Hide the small ones, open any of them in a tab, or take the lot.</p>
             <button type="button" class="text-link" data-try="web:images">Try it in the demo <span aria-hidden="true">↑</span></button>
+          </article>
+          <article class="tool">
+            <span class="chip">Any website</span>
+            <h3>Colors</h3>
+            <p>Every color as a hex code, first the ones visible on the page, then the ones found only in its stylesheets, with use counts and CSS variable names. Copy one, or export the list as Figma swatches (.svg) or CSS variables (.css).</p>
+            <button type="button" class="text-link" data-try="web:colors">Try it in the demo <span aria-hidden="true">↑</span></button>
           </article>
           <article class="tool">
             <span class="chip">Pinterest board</span>
@@ -111,6 +117,12 @@
             <h3>Whole projects</h3>
             <p>Every image in the project at its original upload size. Related projects, “more by” thumbnails and avatars stay behind.</p>
             <button type="button" class="text-link" data-try="behance">Try it in the demo <span aria-hidden="true">↑</span></button>
+          </article>
+          <article class="tool">
+            <span class="chip">Any page</span>
+            <h3>Screenshot</h3>
+            <p>The visible area or the full page as a PNG, named after the site and the time. It works on local HTML files too.</p>
+            <button type="button" class="text-link" data-try="web:screenshot">Try it in the demo <span aria-hidden="true">↑</span></button>
           </article>
         </div>
       </div>
@@ -132,12 +144,12 @@
           <li>
             <span class="step-num">02</span>
             <h3>Pinterest and Behance first</h3>
-            <p>A Pinterest board or a Behance project gets its own downloader.</p>
+            <p>A Pinterest board or a Behance project gets its own downloader, with Screenshot as a second tab.</p>
           </li>
           <li>
             <span class="step-num">03</span>
             <h3>Everything else</h3>
-            <p>Any other site gets Fonts and Images as two tabs, side by side.</p>
+            <p>Any other site gets four tabs side by side: Fonts, Images, Colors and Screenshot.</p>
           </li>
         </ol>
 
@@ -151,6 +163,8 @@
               <tr><td>Behance project</td><td>Behance</td><td><code>Downloads/Abseil/Behance/&lt;project&gt;/</code></td></tr>
               <tr><td>Any other website</td><td>Fonts</td><td><code>Downloads/Abseil/Fonts/&lt;family&gt;/</code></td></tr>
               <tr><td>Any other website</td><td>Images</td><td><code>Downloads/Abseil/Images/&lt;site&gt;/</code></td></tr>
+              <tr><td>Any other website</td><td>Colors</td><td><code>Downloads/Abseil/Colors/&lt;site&gt;.svg</code> or <code>.css</code></td></tr>
+              <tr><td>Any web page or local file</td><td>Screenshot</td><td><code>Downloads/Abseil/Screenshots/&lt;host&gt;-&lt;date&gt;.png</code></td></tr>
             </tbody>
           </table>
         </div>
@@ -201,11 +215,19 @@
           </details>
           <details>
             <summary>Why does it need access to all sites?</summary>
-            <p>To read <code>@font-face</code> rules from cross-origin frames and stylesheets, preview fonts, and read image grids on Pinterest and Behance. Nothing it reads leaves your browser.</p>
+            <p>To read <code>@font-face</code> rules and colors from cross-origin frames and stylesheets, preview fonts, read image grids on Pinterest and Behance, and capture the tab for screenshots. Nothing it reads leaves your browser.</p>
           </details>
           <details>
             <summary>Why don't some fonts show a file size?</summary>
             <p>A size only shows for same-origin fonts, or when the server shares timing information. Many CDNs don't, but the file still downloads.</p>
+          </details>
+          <details>
+            <summary>What does the "network" tag on a font mean?</summary>
+            <p>The page loaded the font file, but no CSS rule names it, so the name on the card comes from the filename.</p>
+          </details>
+          <details>
+            <summary>Can it screenshot a file on my computer?</summary>
+            <p>Yes, once you turn on <strong>Allow access to file URLs</strong> in Abseil's details. Local files get the Screenshot tool only.</p>
           </details>
           <details>
             <summary>Can I use what I download?</summary>

@@ -1,5 +1,34 @@
 # Change log
 
+## 2027-01-01 - Landing page: Colors, Screenshot, Images and Fonts updates
+
+**Session:** `4140ef9b-3fd5-4565-bd57-76582118da90`
+
+**What Changed:**
+- Copy: title, meta description, hero lead, tools section now "Six tools" with new Colors and Screenshot cards; Fonts and Images cards updated; "How it picks a tool" steps 02 and 03 and the table cover Colors and Screenshot; FAQ access answer mentions colors and screenshots; two new FAQs ("network" tag, screenshots of local files)
+- Live demo: the popup now has Fonts, Images, Colors and Screenshot tabs (arrow keys cycle them); Pinterest and Behance get a second Screenshot tab
+- Fonts in the demo: families start collapsed, "Used only" sits in the summary row, one "network" family, single-file families have a "Download" button
+- Images in the demo: "Hide small" in the summary row, dimensions on each row
+- Colors and Screenshot are new in the demo; Export opens a menu with SVG and CSS
+- `assets/popup-mock.css` regenerated from the extension's `popup.css` (400px wide); new `scripts/scope-popup-css.mjs` does the regeneration
+- Layout: tool grid 3 columns (2 and 1 on narrower screens); popup anchor 400px wide
+- Version 1.0.1 zip unchanged; it already matches the extension code
+
+**Why:**
+- The page described the extension as of October 2026. Colors, Screenshot and the Fonts and Images changes since then were missing, and the demo showed the old popup
+
+**Files Modified:**
+- `index.html` - copy and new tool cards, table rows, FAQ
+- `assets/demo.js` - rewritten for the current popup (tabs, Colors, Screenshot, gallery Screenshot tab)
+- `assets/popup-mock.css` - regenerated from the extension's `popup.css`
+- `assets/site.css` - tool grid and popup width
+- `scripts/scope-popup-css.mjs` (new) - regenerates `popup-mock.css`
+- `docs/reference.md` - how the popup mock is regenerated
+- `docs/plans/2027-01-01-landing-new-tools.md` (repo root, new) - plan
+- `.dashcode/roadmap.json` (repo root) - step "Add the Colors tab to the abseil-landing page" ticked
+
+---
+
 ## 2027-01-01 - Version 1.0.1 download on the install section
 
 **Session:** `1d24c941-1a62-4dc3-8aaa-aaf99b6cbca7`

@@ -230,7 +230,7 @@ strong { font-weight: var(--font-weight-regular); }
   position: absolute; top: var(--space-3); right: var(--space-5); z-index: 2;
   /* explicit width: the popup's own width is a percentage, which can't size a
      shrink-to-fit anchor — long gallery copy would stretch it across the page */
-  width: 384px;
+  width: 400px;
 }
 .popup-anchor .abs-popup {
   border-radius: 12px;
@@ -267,7 +267,7 @@ strong { font-weight: var(--font-weight-regular); }
 
 /* ---- tools ---- */
 .tools-band { background: var(--color-block-sage); padding: var(--space-11) 0; }
-.tool-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
+.tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
 @media (max-width: 1080px) { .tool-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .tool-grid { grid-template-columns: 1fr; } }
 .tool {
