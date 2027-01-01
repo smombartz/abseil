@@ -1,5 +1,13 @@
 # Reference
 
+## Repo layout: extension and landing page
+
+- One repo. The extension is at the root, so its paths, `package.sh`, tests and "Load unpacked" are unchanged. The landing page is in `site/`.
+- The site's history came in with `git merge -s ours --allow-unrelated-histories` plus `git read-tree --prefix=site/` (git subtree is not installed here). The merge commit (`fb21716`) already puts the site's files under `site/`.
+- Vercel builds the site with Root Directory `site`. Vercel does not build the extension; the extension zip reaches the site through `site/downloads/`.
+- Rules for each part are in `PROJECT.md`. Site logs go to `site/docs/log.md`, site notes to `site/docs/reference.md`.
+- Plan: `docs/plans/2027-01-01-one-repo.md`.
+
 ## Stylesheet reader (`modules/stylesheets.js`)
 
 - Shared by Fonts and Colors. Injected just before a collector, in the same `executeScript` call; the collector picks it up from `globalThis.__abseilStylesheets`. The call returns the last file's value, so the collector must stay last.

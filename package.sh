@@ -40,3 +40,11 @@ done
 
 echo "Packaged $zip ($(du -h "$zip" | cut -f1 | tr -d ' '))"
 echo "Unpacked copy: $stage"
+
+# The landing page (site/) serves this zip from site/downloads/. Copy it there too.
+# Older zips are not deleted: remove them by hand after updating site/index.html.
+if [ -d site/downloads ]; then
+  cp "$zip" "site/downloads/$name.zip"
+  echo "Copied to site/downloads/$name.zip. Update the install section of site/index.html"
+  echo "(file name, version, size) and delete the old zip in site/downloads/."
+fi

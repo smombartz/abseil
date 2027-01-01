@@ -30,6 +30,12 @@ It merges the former **Font Abseil** and **Pinterest Board Downloader** into a
 single tool with one icon and one uniform UI — plus a **Behance** image
 downloader — and is built to grow: adding a new capability is a drop-in.
 
+## Landing page
+
+The landing page for the extension is in `site/`: a static site with no build step, deployed
+from this repo to Vercel (Root Directory `site`). Open `site/index.html` directly, or run
+`dashcode-serve site`. `./package.sh` also copies the packaged zip into `site/downloads/`.
+
 ## Screenshots
 
 <table>

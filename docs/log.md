@@ -1,5 +1,34 @@
 # Change log
 
+## 2027-01-01 - One repo: landing page moved into site/
+
+**Session:** `b0fb95b1-1955-482d-88b1-50499f3acf24`
+
+**What Changed:**
+- Merged the history of `smombartz/abseil-landing` into this repo (`fb21716`), with its files under `site/`. The four landing commits are kept
+- `site/CLAUDE.md` and `site/PROJECT.md` removed. Root `PROJECT.md` now covers the extension and the site, with the site's rules under their own heading
+- `README.md`: new "Landing page" section
+- `package.sh`: after packaging, copies the zip to `site/downloads/` when that folder exists. It does not delete old zips
+- `site/docs/reference.md`: paths fixed (`../package.sh`, `../dist/`) and a note about the merge
+- `docs/reference.md`: new "Repo layout" section
+- `.vercel/` and `site/.env.local` copied into `site/` (both git-ignored)
+
+**Why:**
+- The extension and the landing page were two repos. One repo makes the download zip, the site and the extension easier to keep in step
+- Vercel keeps publishing the site from this repo with Root Directory `site`. Extension paths did not change, so nothing needed rewriting there
+
+**Files Modified:**
+- `site/` - landing page files moved in (merge commit `fb21716`)
+- `PROJECT.md` - combined extension and site rules
+- `README.md` - landing page section
+- `package.sh` - copies the zip into `site/downloads/`
+- `docs/reference.md` - repo layout section
+- `docs/plans/2027-01-01-one-repo.md` - the plan
+- `site/CLAUDE.md`, `site/PROJECT.md` - removed
+- `site/docs/reference.md` - script paths
+
+---
+
 ## 2027-01-01 - Fonts: downloads fetch from the page so hotlink-protected hosts serve them
 
 **Session:** `5af14d3b-c237-4057-88d0-e6c90a1a2107`
