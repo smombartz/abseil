@@ -1,0 +1,10 @@
+/* Calibre: commercial face, licence required. Only Light (300), Bold (800)
+   and Black (900) are present in the project. Add Regular (400) here when
+   available; until then the browser renders 400 with the 300 file. */
+@font-face { font-family: "Calibre"; src: url("Calibre-300.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Calibre"; src: url("Calibre-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Calibre"; src: url("Calibre-900.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+/* @font-face { font-family: "Calibre"; src: url("Calibre-400.woff2") format("woff2"); font-weight: 400; font-display: swap; } */
+/* Medium (500) is Klim's TEST font: fine for local mockups, not for publishing.
+   Swap in the licensed Calibre-500.woff2 before the site goes live. */
+@font-face { font-family: "Calibre"; src: url("test-calibre-medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
