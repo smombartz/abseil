@@ -1,5 +1,30 @@
 # Change log
 
+## 2027-01-01 - After the repo merge: first build, DashCode accent, old repo archived
+
+**Session:** `60a43190-ffff-4077-b48b-80d917bf8ad4`
+
+**What Changed:**
+- Pushed `187dcbc` and `94c9cbe`. The first production build from `site/` is READY; the live page and zip match the commit
+- `site/README.md`: the serve command is `dashcode-serve site`, run from the repo root
+- DashCode project `abseil`: accent changed from `#0d9488` to `#f06543`, the site icon's color. The emoji stays 🧗
+- `smombartz/abseil-landing` archived on GitHub
+- Copied the git-ignored `design-system/.extraction/` from the old folder into `site/`
+- DashCode project `abseil`: added the `site` process (`dashcode-serve site`, port 3007) next to `chrome`, and the note now describes both. The user removed the "Abseil Landing" project first, which freed the port
+- DashCode project `abseil`: Open URL is `http://localhost:3007` (was the GitHub repo), because DashCode takes a project's favicon from that page. GitHub is now a link
+- Deleted `~/Code/abseil-landing`. Its commits are in this repo's history, and its local files were compared with the copies in `site/` first
+- Published the landing page update (Colors, Screenshot, Images, Fonts), logged in `site/docs/log.md`
+
+**Why:**
+- Finish the move to one repo and retire the old one
+
+**Files Modified:**
+- `site/README.md` - serve command
+- `docs/plans/2027-01-01-one-repo.md` - progress and changes
+- `docs/log.md` - this entry
+
+---
+
 ## 2027-01-01 - Vercel project builds from site/ in the abseil repo
 
 **Session:** `b0fb95b1-1955-482d-88b1-50499f3acf24`
