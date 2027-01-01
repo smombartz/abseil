@@ -25,8 +25,30 @@ const VIEW_HTML = `
       <button id="ss-reveal" class="btn gal-btn" hidden>${REVEAL_LABEL}</button>
     </div>
     <div id="ss-status" class="gal-status" role="status" aria-live="polite"></div>
+    <div id="ss-file" class="card ss-file" hidden>
+      <div class="gal-hero-sub">
+        This is a file on your computer. Chrome only lets Abseil capture local files once
+        <b>Allow access to file URLs</b> is on in Abseil’s details.
+      </div>
+      <button id="ss-file-open" class="btn gal-btn">Open Abseil’s details</button>
+    </div>
   </div>
 `;
+
+const isFileUrl = (url) => /^file:/i.test(url || "");
+
+// Local files need the per-extension "Allow access to file URLs" switch, which is off by default.
+async function fileAccessAllowed() {
+  try {
+    return await chrome.extension.isAllowedFileSchemeAccess();
+  } catch {
+    return true; // unknown: let the capture try and report its own error
+  }
+}
+
+function openExtensionDetails() {
+  chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` });
+}
 
 function mount({ view, tab, url }) {
   view.innerHTML = VIEW_HTML;
@@ -36,6 +58,8 @@ function mount({ view, tab, url }) {
   const fullBtn = view.querySelector("#ss-full");
   const revealBtn = view.querySelector("#ss-reveal");
   const statusEl = view.querySelector("#ss-status");
+  const fileEl = view.querySelector("#ss-file");
+  const localFile = isFileUrl(url);
 
   nameEl.textContent = screenshotName(url);
 
@@ -60,6 +84,8 @@ function mount({ view, tab, url }) {
     setRunning(false);
     if (!res || !res.ok) {
       setStatus((res && res.error) || "Couldn’t take the screenshot.", "fail");
+      // A refused capture on a local file almost always means file access is off.
+      if (localFile) fileEl.hidden = false;
       return;
     }
     const notes = [];
@@ -101,6 +127,13 @@ function mount({ view, tab, url }) {
     })
     .catch(() => {});
 
+  if (localFile) {
+    fileAccessAllowed().then((ok) => {
+      if (!ok) fileEl.hidden = false;
+    });
+    view.querySelector("#ss-file-open").addEventListener("click", openExtensionDetails);
+  }
+
   visibleBtn.addEventListener("click", () => start("visible"));
   fullBtn.addEventListener("click", () => start("full"));
   revealBtn.addEventListener("click", () => {
@@ -116,9 +149,10 @@ export default {
   id: "screenshot",
   label: "Screenshot",
   // A page tool like Fonts and Images, and also offered next to the specific
-  // tools (Pinterest, Behance): a screenshot is useful on any page.
+  // tools (Pinterest, Behance): a screenshot is useful on any page, local
+  // files (file://) included. On those it's the only tool shown.
   fallback: true,
   everywhere: true,
-  match: ({ url }) => /^https?:/i.test(url || ""),
+  match: ({ url }) => /^(https?|file):/i.test(url || ""),
   mount,
 };

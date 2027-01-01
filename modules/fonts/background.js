@@ -69,22 +69,65 @@ function buildFilename({ url, family, weight, style, ext }, folder) {
   return `${dir}/${name}.${finalExt}`;
 }
 
+// chrome.downloads fetches the URL itself, with no Referer. Font hosts that block hotlinking
+// (commercialtype.com answers 403 without one) then refuse it. So the file is first fetched
+// inside the tab, where the page's Referer and cookies apply, and handed over as a data: URL.
+// Chromium rejects URLs past ~2 MB and base64 adds a third, so bigger files take the direct path.
+const MAX_DATA_URL = Math.floor(1.9 * 1024 * 1024);
+
+// Runs in the tab via chrome.scripting.executeScript, so it must be self-contained.
+async function fetchInPage(url) {
+  try {
+    const res = await fetch(url, { credentials: "include" });
+    if (!res.ok) return { ok: false, error: "HTTP " + res.status };
+    const blob = await res.blob();
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+    return { ok: true, dataUrl };
+  } catch (e) {
+    return { ok: false, error: String((e && e.message) || e) };
+  }
+}
+
+// Returns a data: URL holding the file as the page fetched it, or null when that isn't
+// possible (no tab, restricted page, CORS-blocked host, too big). Null means: download directly.
+async function fetchViaTab(tabId, url) {
+  if (!tabId || /^data:/i.test(url)) return null;
+  try {
+    const [injected] = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: fetchInPage,
+      args: [url],
+    });
+    const out = injected && injected.result;
+    if (!out || !out.ok || !out.dataUrl || out.dataUrl.length > MAX_DATA_URL) return null;
+    return out.dataUrl;
+  } catch {
+    return null;
+  }
+}
+
 // folder: an already-sanitized subfolder of DOWNLOAD_DIR, or "" for none.
-function downloadOne(item, folder = "") {
+// tabId: the tab the font was found on (optional), used to fetch it with the page's Referer.
+async function downloadOne(item, folder = "", tabId = null) {
+  if (!item || !isAllowedUrl(item.url)) {
+    return { ok: false, url: item && item.url, error: "unsupported URL scheme" };
+  }
+  let filename;
+  try {
+    filename = buildFilename(item, folder);
+  } catch {
+    filename = `${DOWNLOAD_DIR}/${folder ? folder + "/" : ""}font.bin`;
+  }
+  const url = (await fetchViaTab(tabId, item.url)) || item.url;
   return new Promise((resolve) => {
-    if (!item || !isAllowedUrl(item.url)) {
-      resolve({ ok: false, url: item && item.url, error: "unsupported URL scheme" });
-      return;
-    }
-    let filename;
-    try {
-      filename = buildFilename(item, folder);
-    } catch {
-      filename = `${DOWNLOAD_DIR}/${folder ? folder + "/" : ""}font.bin`;
-    }
     try {
       chrome.downloads.download(
-        { url: item.url, filename, saveAs: false, conflictAction: "uniquify" },
+        { url, filename, saveAs: false, conflictAction: "uniquify" },
         (id) => {
           const err = chrome.runtime.lastError;
           if (err || id === undefined) {
@@ -103,7 +146,7 @@ function downloadOne(item, folder = "") {
 // Routed here by background.js for messages where msg.module === "fonts".
 export function handle(msg, _sender, sendResponse) {
   if (msg.type === "download") {
-    downloadOne(msg.item).then(sendResponse);
+    downloadOne(msg.item, "", msg.tabId).then(sendResponse);
     return true; // keep the channel open for the async response
   }
 
@@ -115,7 +158,7 @@ export function handle(msg, _sender, sendResponse) {
       const results = [];
       for (const item of items) {
         // Sequential, so a flood of files doesn't trip download rate limits.
-        results.push(await downloadOne(item, folder));
+        results.push(await downloadOne(item, folder, msg.tabId));
       }
       const okCount = results.filter((r) => r.ok).length;
       sendResponse({ ok: true, total: items.length, okCount, results });

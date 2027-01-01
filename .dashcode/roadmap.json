@@ -2,6 +2,44 @@
   "version": 1,
   "items": [
     {
+      "id": "n1my4g",
+      "title": "Colors tab",
+      "status": "todo",
+      "priority": 1,
+      "due": null,
+      "notes": "List every color on the page; copy hex, export Figma swatches (.svg) or CSS variables (.css). Plan: docs/plans/2026-12-31-colors-tab.md",
+      "steps": [
+        {
+          "id": "zrwl",
+          "title": "Shared stylesheet reader for Fonts and Colors",
+          "done": true
+        },
+        {
+          "id": "3ntn",
+          "title": "Collect, convert and merge colors",
+          "done": true
+        },
+        {
+          "id": "kb9m",
+          "title": "Colors tab with copy and export",
+          "done": true
+        },
+        {
+          "id": "mkrf",
+          "title": "Check the look and paste an exported SVG into Figma",
+          "done": false
+        },
+        {
+          "id": "dtar",
+          "title": "Add the Colors tab to the abseil-landing page",
+          "done": false
+        }
+      ],
+      "createdAt": "2026-12-31T15:23:05Z",
+      "updatedAt": "2026-12-31T15:23:05Z",
+      "doneAt": null
+    },
+    {
       "id": "lffpiu",
       "title": "Screenshot feature",
       "status": "todo",

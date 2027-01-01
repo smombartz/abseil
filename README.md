@@ -10,11 +10,15 @@ where you are:
 
 - **Pinterest board** → download every pin at full resolution.
 - **Behance project** → download every image in the project at full resolution.
-- **Any other website** → three tabs in the header:
+- **Any other website** → four tabs in the header:
   - **Fonts** — list and download the page's fonts (woff2, woff, ttf, otf, eot). The
     summary shows where families are served from (Google, Adobe, Bunny, self-hosted, or
     another host), and Google Fonts families get a **Google** tag linking to their specimen page.
+    Families start collapsed (name, preview, download button); click one to see its files.
   - **Images** — list every image (with thumbnails) and open each in a new tab or download it.
+  - **Colors** — list every color, first the ones visible on the page, then the ones only in its
+    stylesheets, with use counts and CSS variable names. Copy a hex, or export the list as Figma
+    swatches (`.svg`) or CSS variables (`.css`).
   - **Screenshot** — save the visible area or the full page as a PNG named after the site and
     the time, e.g. `listenlabs.org-20261130_1452.png`. Also offered as a second tab on
     Pinterest and Behance.
@@ -80,9 +84,9 @@ restarts) and lives at `~/.cache/abseil-dev/profile`; override it with `ABSEIL_D
 
 When you open the popup, the shell (`popup.js`) looks at the active tab's URL and
 asks each registered module whether it handles this page. Specific tools are
-tried first; **Fonts** and **Images** are `fallback` modules, so they run anywhere a
+tried first; **Fonts**, **Images** and **Colors** are `fallback` modules, so they run anywhere a
 more specific tool doesn't claim the page. A small badge in the header shows which tool is
-active; on an ordinary page it becomes a pair of pills that switch between the fallback
+active; on an ordinary page it becomes a row of pills that switch between the fallback
 tools like tabs (arrow keys work, each tab is mounted lazily and kept alive, and the last
 one used is remembered). **Screenshot** is also marked `everywhere`, so on Pinterest and
 Behance it joins the specific tool as a second tab (those pages always open on their own tool). Browser-internal pages (`chrome://`, the Web Store, `view-source:`) show
@@ -94,7 +98,9 @@ a friendly "can't run here" note instead.
 | `*.behance.net` project | Behance | `Downloads/Abseil/Behance/<project>/` |
 | any other website | Fonts | `Downloads/Abseil/Fonts/` (a family's "Download all": `Fonts/<family>/`) |
 | any other website | Images | `Downloads/Abseil/Images/<site>/` |
+| any other website | Colors | `Downloads/Abseil/Colors/<site>.svg` or `.css` |
 | any web page | Screenshot | `Downloads/Abseil/Screenshots/<host>-<YYYYMMDD>_<HHMM>.png` |
+| local file (`file://`) | Screenshot only | `Downloads/Abseil/Screenshots/<file name>-<YYYYMMDD>_<HHMM>.png` (needs **Allow access to file URLs** on in Abseil's details) |
 
 ## Architecture
 
@@ -106,8 +112,10 @@ extension/
   background.js            unified service worker; routes messages by module
   modules/
     registry.js            ordered list of modules (priority + fallback)
+    stylesheets.js         stylesheet reader, injected before the Fonts and Colors collectors
     fonts/
       view.js              popup UI (the universal fallback)
+      model.js             groups files into families and names them (no DOM, tested in Node)
       collector.js         injected into each page frame; finds the fonts
       background.js        download handler
     pinterest/
@@ -122,6 +130,11 @@ extension/
       view.js              popup UI (a tab next to Fonts) — shares the Fonts card styles
       collector.js         injected into each page frame; finds <img>, srcset, CSS bgs, icons
       background.js        download handler (extension from URL, data: MIME, or HEAD)
+    colors/
+      view.js              popup UI (list, copy, export) — shares the Fonts card styles
+      collector.js         injected into each page frame; computed colors + colors declared in CSS
+      convert.js           parse to hex, merge, sort, build the SVG/CSS files (no DOM, tested in Node)
+      background.js        saves the exported file
     screenshot/
       view.js              popup UI (Visible area / Full page) — shares .gal* styles
       background.js        captureVisibleTab; full page = scroll, capture, stitch on OffscreenCanvas
@@ -129,15 +142,16 @@ extension/
   icons/                   toolbar icons: PNGs rendered from icons/icon-rounded.svg (icon.svg with rounded corners)
   icon.svg                 app icon / favicon: white mark on #F06543 (also shown in this README and the popup header)
   logo.svg                 standalone logo mark (black, transparent background)
+  tests/                   color logic tests: node --test tests/
   docs/screenshots/        popup screenshots used in this README
 ```
 
 **Message protocol.** Every runtime message carries a `module` field
-(`"fonts"` / `"images"` / `"pinterest"` / `"behance"` / `"screenshot"`). `background.js` is a thin router that
+(`"fonts"` / `"images"` / `"colors"` / `"pinterest"` / `"behance"` / `"screenshot"`). `background.js` is a thin router that
 dispatches to that module's `handle()`, so modules never collide on a `type`.
 Two injection styles are used deliberately:
 
-- **Fonts** and **Images** inject their `collector.js` on demand
+- **Fonts**, **Images** and **Colors** inject their `collector.js` on demand
   (`chrome.scripting.executeScript`) so they work on any site without a persistent footprint.
 - **Pinterest** and **Behance** use *declared* content scripts, because
   harvesting a large board/project is a long-running, cancellable job that must
@@ -160,7 +174,7 @@ Two injection styles are used deliberately:
 3. Register it in `modules/registry.js` (add to `MODULES`) and in
    `background.js`'s `HANDLERS` table. Order doesn't matter for correctness:
    specific modules are tried before the `{ fallback: true }` modules
-   (Fonts, Images — shown together as header tabs), so a catch-all can't shadow a
+   (Fonts, Images, Colors — shown together as header tabs), so a catch-all can't shadow a
    specific tool.
 
 No other file needs to change — the shell, theme, and router are module-agnostic.
@@ -169,7 +183,7 @@ No other file needs to change — the shell, theme, and router are module-agnost
 
 | Permission | Why |
 |---|---|
-| `activeTab` + `scripting` | Inject the font collector into the page you're looking at, on demand. |
+| `activeTab` + `scripting` | Inject the font, image and color collectors into the page you're looking at, on demand. |
 | `downloads` | Save the files you choose. |
 | `host_permissions: <all_urls>` | Read `@font-face` rules from cross-origin frames/stylesheets, preview fonts, (for Pinterest/Behance) read image grids, and capture the tab for screenshots. Nothing is sent anywhere — all processing is local. |
 
@@ -183,7 +197,14 @@ acts when you open the popup (or, on Pinterest/Behance, when you press **Downloa
   still downloads). Live previews need the font server to permit the extension's
   cross-origin request. Cross-origin stylesheets whose `cssRules` are locked (Google
   Fonts, Typekit, Bunny…) are re-fetched and parsed, following `@import`s up to 3 levels
-  deep, so their `@font-face` rules and family names still show up.
+  deep, so their `@font-face` rules and family names still show up. Fonts loaded by JavaScript
+  are named after their filename, checked against the fonts the browser has loaded. If only the
+  filename is known, the card is tagged **network**; files with no usable name are listed under
+  "Other font files".
+- **Colors:** colors inside photos and other image files aren't listed. Transparent versions are
+  noted on their solid color's row. Stylesheets that block outside reading can hide unused colors;
+  visible ones still show. Colors outside sRGB get the nearest ordinary hex. Pages over 25,000
+  elements are read up to that limit.
 - **Pinterest:** Pinterest changes its DOM regularly. If the popup reports "No
   pin grid found" on a valid board, check the selectors in `getBoardGrid()` in
   `modules/pinterest/content.js`. Keep the tab open (it needn't be focused) while

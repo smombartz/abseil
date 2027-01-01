@@ -1,5 +1,151 @@
 # Change log
 
+## 2027-01-01 - Fonts: downloads fetch from the page so hotlink-protected hosts serve them
+
+**Session:** `5af14d3b-c237-4057-88d0-e6c90a1a2107`
+
+**What Changed:**
+- Font downloads were handed to `chrome.downloads.download({ url })`, which sends no Referer. commercialtype.com answers 403 to that ("File wasn't available onsite" in Chrome), so nothing was saved
+- `background.js` now first fetches the file in the tab with `chrome.scripting.executeScript` (`fetchInPage()`), where the page's Referer and cookies apply, and downloads the result as a `data:` URL. If that fails, or the file is over ~1.9 MB, it falls back to the old direct download
+- `view.js` sends `tabId` with the `download` and `downloadAll` messages
+- `docs/reference.md`: new section on font downloads and Referer; plan in `docs/plans/2027-01-01-font-download-referer.md`
+
+**Why:**
+- Bug: a JS-loaded font on https://commercialtype.com/catalog/canela/canela_deck/bold failed to download. Checked with Node: `CanelaDeck-Bold-Web.woff2` returns 403 without a Referer and 200 (`font/woff2`, 35,501 bytes) with the catalog page as Referer
+
+**Files Modified:**
+- `modules/fonts/background.js` - in-tab fetch to data URL, with fallback; `tabId` passed through `download` and `downloadAll`
+- `modules/fonts/view.js` - sends `tabId` in the three download messages
+- `docs/reference.md` - font download / Referer section
+- `docs/plans/2027-01-01-font-download-referer.md` - new plan
+
+---
+
+## 2027-01-01 - Fonts: names for fonts loaded by JavaScript
+
+**Session:** `f830fe0e-c6bc-4a1a-bb8d-5a7f4616529a`
+
+**What Changed:**
+- Font files without a readable `@font-face` rule get a family card, named after their filename and checked against `document.fonts` (also gives the "used" tag)
+- If only the filename is known, the card is tagged "network"; files with no usable name stay in "Other font files", whose text no longer blames a cross-origin stylesheet
+- Filename guesser: ignores "Cy" and "Gr", recognizes one-word styles such as "Semibold" and "bolditalic", and reads weight and style
+- Grouping and naming moved from `view.js` to the new `model.js`, with tests
+
+**Why:**
+- On pages such as commercialtype.com, which load fonts with `new FontFace()`, the fonts were listed as "family unknown"
+
+**Files Modified:**
+- `modules/fonts/model.js` (new)
+- `modules/fonts/view.js`
+- `modules/fonts/collector.js`
+- `tests/fonts.test.mjs` (new)
+- `README.md`
+- `PROJECT.md`
+- `docs/reference.md`
+- `docs/plans/2027-01-01-script-loaded-font-names.md` (new)
+
+---
+
+## 2026-12-31 - Fonts: collapsible families, collapsed by default
+
+**Session:** `d645ddf2-0b80-4975-ad08-54d854d19236`
+
+**What Changed:**
+- Each font family shows only its name, tags, download button and preview; clicking the header or preview opens the file list
+- "Other font files" collapses the same way
+- Families with a single file now have a "Download" button in the header, since their file row is hidden while collapsed
+
+**Why:**
+- Requested: a shorter, easier to scan font list
+
+**Files Modified:**
+- `modules/fonts/view.js`
+- `popup.css`
+- `README.md`
+- `docs/reference.md`
+
+---
+
+## 2026-12-31 - Version 1.0.1
+
+**Session:** `430f059c-4aa2-4812-80de-97039dfc1722`
+
+**What Changed:**
+- Extension version raised from 1.0.0 to 1.0.1
+
+**Why:**
+- Requested
+
+**Files Modified:**
+- `manifest.json`
+
+---
+
+## 2026-12-31 - Fonts and Images filter checkboxes moved to the summary row
+
+**Session:** `09bd8a84-1058-4ad8-89b4-0971431f13b9`
+
+**What Changed:**
+- "Used only" (Fonts) and "Hide small" (Images) moved from the header to the right end of the summary row ("3 families · 42 files · 3 Google")
+- The row stays visible with zero counts when the filter hides everything, so the checkbox can still be unticked
+
+**Why:**
+- Requested: the filter belongs next to the counts it changes
+
+**Files Modified:**
+- `modules/fonts/view.js`
+- `modules/images/view.js`
+- `popup.css`
+- `docs/reference.md`, `docs/log.md`
+
+---
+
+## 2026-12-31 - Colors tab
+
+**Session:** `430f059c-4aa2-4812-80de-97039dfc1722`
+
+**What Changed:**
+- New Colors tab on ordinary websites: every color as hex, grouped into "On the page" and "Only in the stylesheet", with where it's used, use count, CSS variable names and transparent versions
+- Copy button per color, "Used only" switch, and Export to Figma swatches (`.svg`) or CSS variables (`.css`) in `Downloads/Abseil/Colors/`
+- The stylesheet code moved from the Fonts collector to `modules/stylesheets.js`, shared by Fonts and Colors; Fonts finds the same files as before on four test pages
+- Popup is 400px wide instead of 384px, tab pills are slightly tighter, and the "Abseil" wordmark is hidden when tabs show
+- Added tests for the color logic (`node --test tests/`) and `docs/reference.md`
+
+**Why:**
+- Feature request: quickly find and copy the one or two colors needed for a Figma project (plan: `docs/plans/2026-12-31-colors-tab.md`)
+
+**Files Modified:**
+- `modules/colors/` (`collector.js`, `convert.js`, `view.js`, `background.js`)
+- `modules/stylesheets.js`
+- `modules/fonts/collector.js`, `modules/fonts/view.js`
+- `modules/registry.js`, `background.js`, `popup.js`, `popup.css`, `manifest.json`
+- `tests/colors.test.mjs`
+- `README.md`, `PROJECT.md`, `docs/reference.md`, `docs/plans/2026-12-31-colors-tab.md`, `docs/log.md`, `.dashcode/roadmap.json`
+
+---
+
+## 2026-12-14 - Screenshot works on local files (file://)
+
+**Session:** `ed963a76-27cd-4aca-9d10-f0fd59c93a90`
+
+**What Changed:**
+- Screenshot now matches `file:` URLs too, so a local HTML file opens the popup on the Screenshot tool (Fonts and Images still need http(s))
+- Local files are named after the file, e.g. `index-20261214_0905.png` instead of `page-…`
+- If Chrome's **Allow access to file URLs** switch is off for Abseil (`chrome.extension.isAllowedFileSchemeAccess()`), or a capture on a local file fails, the view shows a note and an "Open Abseil's details" button (`chrome://extensions/?id=<id>`)
+- README routing table gets a local-file row
+
+**Why:**
+- Bug report: on `file:///…/index.html` the popup said "Abseil has nothing to grab here" because every page tool only matched `^https?:`
+
+**Files Modified:**
+- `modules/screenshot/view.js`
+- `modules/screenshot/name.js`
+- `popup.css`
+- `README.md`
+- `docs/log.md`
+
+---
+
 ## 2026-11-30 - Screenshot tool (visible area or full page)
 
 **Session:** `903044e8-cb11-4f58-904d-8910456b9bca`

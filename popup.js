@@ -13,7 +13,7 @@ const barActionsEl = document.getElementById("barActions");
 const viewEl = document.getElementById("view");
 const bootStatusEl = document.getElementById("bootStatus");
 
-// Remembers the last page-tool tab (Fonts / Images) across popup opens.
+// Remembers the last page-tool tab (Fonts / Images / Colors / Screenshot) across popup opens.
 const TAB_KEY = "abseil:pageTab";
 
 // Pages where no extension can inject or read — show a friendly note instead of
@@ -87,7 +87,7 @@ async function main() {
     : MODULES.filter((m) => m.fallback && matches(m));
   if (!mods.length) {
     showBoot(
-      "Abseil has nothing to grab here.<br><span style='color:var(--muted);font-size:11px'>Open a normal website (for fonts and images), a Pinterest board, or a Behance project.</span>"
+      "Abseil has nothing to grab here.<br><span style='color:var(--muted);font-size:11px'>Open a normal website (for fonts, images and colors), a Pinterest board, or a Behance project.</span>"
     );
     return;
   }

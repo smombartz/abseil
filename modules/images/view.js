@@ -12,7 +12,12 @@ const SMALL_PX = 64; // "Hide small" threshold (either side), when dimensions ar
 const TINY_PX = 2; // tracking pixels / spacers — never worth listing
 
 const VIEW_HTML = `
-  <div id="im-summary" class="summary" hidden></div>
+  <div id="im-summary" class="summary summary-row" hidden>
+    <span id="im-summaryText"></span>
+    <label class="toggle" title="Hide icons and images smaller than ${SMALL_PX}px">
+      <input type="checkbox" id="im-hideSmall" /><span>Hide small</span>
+    </label>
+  </div>
   <main id="im-list" class="list" aria-live="polite">
     <div id="im-status" class="status">Scanning page…</div>
   </main>
@@ -89,23 +94,17 @@ function isSmall(rec) {
   return !!(rec.width && rec.height && (rec.width < SMALL_PX || rec.height < SMALL_PX));
 }
 
-function mount({ view, barActions, tab, host }) {
+function mount({ view, tab, host }) {
   view.innerHTML = VIEW_HTML;
 
   const listEl = view.querySelector("#im-list");
   const statusEl = view.querySelector("#im-status");
   const summaryEl = view.querySelector("#im-summary");
+  const summaryTextEl = view.querySelector("#im-summaryText");
+  const hideSmallEl = view.querySelector("#im-hideSmall");
   const footEl = view.querySelector("#im-foot");
   const footCountEl = view.querySelector("#im-footCount");
   const downloadAllBtn = view.querySelector("#im-downloadAll");
-
-  // "Hide small" toggle lives in the shared header action slot.
-  const toggleLabel = document.createElement("label");
-  toggleLabel.className = "toggle";
-  toggleLabel.title = `Hide icons and images smaller than ${SMALL_PX}px`;
-  toggleLabel.innerHTML = `<input type="checkbox" id="im-hideSmall" /><span>Hide small</span>`;
-  barActions.appendChild(toggleLabel);
-  const hideSmallEl = toggleLabel.querySelector("#im-hideSmall");
 
   let model = null; // { all: [...] }
 
@@ -131,7 +130,9 @@ function mount({ view, barActions, tab, host }) {
         ? "Only small images on this page.<br>Untick “Hide small” to see them."
         : "No images found on this page.<br><span style='color:var(--muted);font-size:11px'>Images drawn on a canvas or loaded as blobs can’t be detected.</span>";
       setStatus(msg);
-      summaryEl.hidden = true;
+      // keep the row while the filter is on, or there'd be no way to untick it
+      summaryTextEl.innerHTML = "<b>0</b> images · <b>0</b> sources";
+      summaryEl.hidden = !hideSmallEl.checked;
       footEl.hidden = true;
       return;
     }
@@ -145,7 +146,7 @@ function mount({ view, barActions, tab, host }) {
       listEl.appendChild(renderGroup(g, inGroup));
     }
 
-    summaryEl.innerHTML = `<b>${recs.length}</b> ${recs.length === 1 ? "image" : "images"} · <b>${groupCount}</b> ${
+    summaryTextEl.innerHTML = `<b>${recs.length}</b> ${recs.length === 1 ? "image" : "images"} · <b>${groupCount}</b> ${
       groupCount === 1 ? "source" : "sources"
     }`;
     summaryEl.hidden = false;

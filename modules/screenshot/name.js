@@ -1,11 +1,17 @@
 // Abseil · Screenshot — filename, shared by the popup (preview) and the service worker (save).
 //
 // <host>-<YYYYMMDD>_<HHMM>.png in local time, e.g. listenlabs.org-20261130_1452.png.
+// A local file (file://) has no host, so it's named after the file: index-20261130_1452.png.
 
 export function screenshotName(url, date = new Date()) {
   let host = "";
   try {
-    host = new URL(url).hostname.replace(/^www\./i, "");
+    const u = new URL(url);
+    host = u.hostname.replace(/^www\./i, "");
+    if (!host && u.protocol === "file:") {
+      const file = decodeURIComponent(u.pathname.split("/").filter(Boolean).pop() || "");
+      host = file.replace(/\.[^.]*$/, "").replace(/\s+/g, "-");
+    }
   } catch {
     /* not a parseable URL */
   }

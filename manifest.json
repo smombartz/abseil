@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Abseil",
-  "version": "1.0.0",
-  "description": "A toolkit that rappels into the current page and brings back what you need: download page fonts on any site, every full-resolution image on a Pinterest board, or every image in a Behance project.",
+  "version": "1.0.1",
+  "description": "A toolkit that rappels into the current page and brings back what you need: download page fonts and images on any site, list and export its colors, every full-resolution image on a Pinterest board, or every image in a Behance project.",
   "permissions": ["activeTab", "scripting", "downloads"],
   "host_permissions": ["<all_urls>"],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Abseil — download fonts & images from the current page",
+    "default_title": "Abseil — grab fonts, images & colors from the current page",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

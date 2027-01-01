@@ -1,10 +1,13 @@
 // Abseil · Fonts — page collector.
-// Injected with chrome.scripting.executeScript({ files: ['modules/fonts/collector.js'] }).
-// Runs in the page's world, in every reachable frame, and RETURNS a data object
+// Injected with executeScript({ files: ['modules/stylesheets.js', 'modules/fonts/collector.js'] });
+// the first file provides the shared stylesheet reader.
+// Runs in the extension's isolated world, in every reachable frame, and RETURNS a data object
 // (the value of the trailing IIFE becomes InjectionResult.result; executeScript
 // awaits the returned promise).
 (async () => {
   "use strict";
+
+  const { readStylesheets, resolveUrl } = globalThis.__abseilStylesheets;
 
   const FONT_EXT = /\.(woff2|woff|ttf|otf|eot)(?:[?#]|$)/i;
 
@@ -25,14 +28,6 @@
 
   const stripQuotes = (s) => (s || "").trim().replace(/^['"]+|['"]+$/g, "").trim();
 
-  const resolveUrl = (url, base) => {
-    try {
-      return new URL(url, base || document.baseURI).href;
-    } catch {
-      return url;
-    }
-  };
-
   // Map of resolved URL -> transfer/decoded size, from the Resource Timing API.
   const sizeByUrl = new Map();
   let perfEntries = [];
@@ -49,8 +44,6 @@
   // ---- 1. @font-face rules from every readable stylesheet ----------------
   const faces = [];
   const seenFaceUrls = new Set();
-  // Cross-origin sheets (e.g. fonts.googleapis.com) whose cssRules can't be read.
-  const unreadableSheets = new Set();
 
   const extFromUrl = (url) => {
     const m = url.match(FONT_EXT);
@@ -109,75 +102,12 @@
     });
   };
 
-  const walkRules = (ruleList, sheetBase) => {
-    if (!ruleList) return;
-    for (const rule of ruleList) {
-      // CSSFontFaceRule === type 5; constructor check is more reliable across nesting.
-      if (rule.constructor && rule.constructor.name === "CSSFontFaceRule") {
-        handleFontFaceRule(rule, sheetBase);
-      } else if (rule.styleSheet) {
-        // CSSImportRule (@import url(...)). The imported sheet is NOT listed in
-        // document.styleSheets — it hangs off rule.styleSheet. Cross-origin imports
-        // throw on cssRules access and fall through to the network-detection path.
-        try {
-          walkRules(rule.styleSheet.cssRules, rule.styleSheet.href || sheetBase);
-        } catch {
-          // cross-origin imported sheet — fetched and parsed below
-          const href = rule.styleSheet.href || (rule.href && resolveUrl(rule.href, sheetBase));
-          if (href) unreadableSheets.add(href);
-        }
-      } else if (rule.cssRules) {
-        // @media / @supports / @layer / @container groups can wrap @font-face.
-        walkRules(rule.cssRules, sheetBase);
-      }
+  await readStylesheets((rule, sheetBase) => {
+    // CSSFontFaceRule === type 5; constructor check is more reliable across nesting.
+    if (rule.constructor && rule.constructor.name === "CSSFontFaceRule") {
+      handleFontFaceRule(rule, sheetBase);
     }
-  };
-
-  for (const sheet of Array.from(document.styleSheets)) {
-    let rules = null;
-    try {
-      rules = sheet.cssRules; // throws for cross-origin sheets without CORS
-    } catch {
-      rules = null;
-      if (sheet.href) unreadableSheets.add(sheet.href);
-    }
-    walkRules(rules, sheet.href || document.baseURI);
-  }
-
-  // ---- 1b. Fetch + parse cross-origin sheets ------------------------------
-  // Font CDNs (Google Fonts, Typekit, Bunny…) send Access-Control-Allow-Origin: *,
-  // so the CSS text is fetchable even though cssRules is locked. It is usually a
-  // cache hit. A constructed sheet parses @font-face but drops @import, so imports
-  // are followed by hand (depth-limited).
-  const IMPORT_RE = /@import\s+(?:url\(\s*)?["']?([^"')\s;]+)["']?\s*\)?/gi;
-  const fetchedSheets = new Set();
-  const fetchSheet = async (href, depth) => {
-    if (depth > 3 || fetchedSheets.has(href) || !/^https?:/i.test(href)) return;
-    fetchedSheets.add(href);
-    let text;
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 4000);
-      const res = await fetch(href, { signal: ctrl.signal, credentials: "omit" });
-      clearTimeout(timer);
-      if (!res.ok) return;
-      text = await res.text();
-    } catch {
-      return; // no CORS headers / network error — network-detection path still applies
-    }
-    try {
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(text);
-      walkRules(sheet.cssRules, href);
-    } catch {
-      /* unparseable */
-    }
-    const imports = [];
-    let m;
-    while ((m = IMPORT_RE.exec(text))) imports.push(resolveUrl(m[1], href));
-    await Promise.all(imports.map((u) => fetchSheet(u, depth + 1)));
-  };
-  await Promise.all(Array.from(unreadableSheets).map((href) => fetchSheet(href, 0)));
+  });
 
   // ---- 2. Network-detected font files (catches cross-origin stylesheets) --
   const networkFonts = [];
@@ -194,14 +124,25 @@
     });
   }
 
-  // ---- 3. Which families are actually applied in the rendered DOM ---------
+  // ---- 3. Fonts the browser knows, including those added with new FontFace() --
+  // These have no URL; model.js matches them to the network files by name.
+  const scriptFonts = [];
+  try {
+    for (const f of document.fonts) {
+      scriptFonts.push({ family: stripQuotes(f.family), weight: f.weight, style: f.style });
+    }
+  } catch {
+    /* ignore */
+  }
+
+  // ---- 4. Which families are actually applied in the rendered DOM ---------
   const usedFamilies = new Set();
   try {
-    // Only the declared families matter for the "used" flag, so we can stop as soon as
+    // Only the declared and script-added families matter for the "used" flag, so we can stop as soon as
     // every one has been seen rendered — that removes the document-order truncation that
     // a fixed cap would cause on large pages, while still bounding the worst case.
     const remaining = new Set(
-      faces.map((f) => (f.family || "").toLowerCase()).filter(Boolean)
+      [...faces, ...scriptFonts].map((f) => (f.family || "").toLowerCase()).filter(Boolean)
     );
     if (remaining.size) {
       const els = document.querySelectorAll("*");
@@ -229,6 +170,7 @@
     isTop: window.top === window.self,
     faces,
     networkFonts,
+    scriptFonts,
     usedFamilies: Array.from(usedFamilies),
   };
 })();
