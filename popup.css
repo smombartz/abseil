@@ -459,6 +459,7 @@ body {
 
 /* screenshot: note on local files when Chrome's file access is off */
 .ss-file { padding: 13px 14px; display: flex; flex-direction: column; gap: 10px; }
+.ss-file[hidden] { display: none; } /* display:flex would otherwise beat [hidden] */
 .ss-file b { color: var(--text); font-weight: 600; }
 
 /* scrollbars */

@@ -563,6 +563,9 @@
   flex-direction: column;
   gap: 10px;
 }
+.abs-popup .ss-file[hidden] {
+  display: none;
+}
 .abs-popup .ss-file b {
   color: var(--text);
   font-weight: 600;

@@ -341,6 +341,7 @@ strong { font-weight: var(--font-weight-regular); }
   max-width: 16em;
 }
 .privacy-lead { margin-top: var(--space-7); max-width: 36em; color: rgba(255, 255, 255, 0.64); }
+.privacy-lead a { color: var(--color-white); text-underline-offset: 3px; }
 .privacy :focus-visible { outline-color: var(--color-white); }
 
 /* ---- install ---- */
@@ -383,3 +384,21 @@ strong { font-weight: var(--font-weight-regular); }
 .site-footer { box-shadow: inset 0 1px 0 var(--color-border); padding: var(--space-9) 0; }
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-5); }
 .footer-note { font-size: var(--font-size-small); color: var(--color-text-muted); }
+
+.footer-note a { color: inherit; }
+
+/* ---- text pages (privacy policy) ---- */
+.doc { padding-top: var(--space-11); padding-bottom: var(--space-12); }
+.doc > * { max-width: 40em; }
+.doc > p, .doc > ul { margin: var(--space-5) 0 0; }
+.doc > .doc-updated { font-size: var(--font-size-small); color: var(--color-text-muted); }
+.doc > h2 {
+  margin-top: var(--space-9);
+  font-weight: var(--font-weight-heading);
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--letter-spacing-snug);
+}
+.doc ul { padding-left: 1.2em; }
+.doc li + li { margin-top: var(--space-3); }
+.doc a { color: var(--color-link); text-underline-offset: 3px; }

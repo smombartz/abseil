@@ -2,6 +2,11 @@
 
 Architecture, integrations, and decisions worth remembering.
 
+## Hosting and domain
+
+- Vercel project `abseil` serves the site at `abseil.vercel.app` and has `abseil.mombartz.com` as its custom domain.
+- DNS for `mombartz.com` is in Cloudflare. The subdomain needs its own record: CNAME `abseil` to `f2382622664626af.vercel-dns-016.com`, DNS only (not proxied). Without it, the proxied `*.mombartz.com` wildcard sends the name to another host and visitors get a 526 error.
+
 ## Extension download
 
 - The install section links to `downloads/abseil-<version>.zip`, a copy of the zip that `../package.sh` writes to `../dist/`. The zip is committed here so Vercel serves it as a static file.

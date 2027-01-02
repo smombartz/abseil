@@ -64,9 +64,11 @@ Works in Chrome, Edge, Brave, and other Chromium browsers.
 ./package.sh
 ```
 
-Writes `dist/abseil-<version>.zip` (version from `manifest.json`) with only the runtime files: no
-docs, design system or dev scripts. Unzip it and **Load unpacked** the `abseil-<version>` folder, or
-upload the zip as-is to the Chrome Web Store. `dist/` is git-ignored.
+Writes two zips to `dist/` (version from `manifest.json`) with only the runtime files: no docs,
+design system or dev scripts. `dist/` is git-ignored.
+
+- `abseil-<version>.zip`: unzip it and **Load unpacked** the `abseil-<version>` folder.
+- `abseil-<version>-store.zip`: upload it to the Chrome Web Store (`manifest.json` is at the top level).
 
 ### Dev browser (one command)
 
@@ -191,9 +193,10 @@ No other file needs to change — the shell, theme, and router are module-agnost
 |---|---|
 | `activeTab` + `scripting` | Inject the font, image and color collectors into the page you're looking at, on demand. |
 | `downloads` | Save the files you choose. |
-| `host_permissions: <all_urls>` | Read `@font-face` rules from cross-origin frames/stylesheets, preview fonts, (for Pinterest/Behance) read image grids, and capture the tab for screenshots. Nothing is sent anywhere — all processing is local. |
+| `host_permissions: <all_urls>` | Read `@font-face` rules from cross-origin frames/stylesheets, preview fonts, (for Pinterest/Behance) read image grids, and capture the tab for screenshots. Nothing is sent to the developer. |
 
-Abseil has no servers, no analytics, and no network calls of its own. It only
+Abseil has no servers and no analytics. It reads the page in your browser, and requests
+stylesheets, fonts and images from the sites that host them, to list, preview and save them. It only
 acts when you open the popup (or, on Pinterest/Behance, when you press **Download**).
 
 ## Notes & limitations

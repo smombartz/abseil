@@ -1,5 +1,61 @@
 # Change log
 
+## 2027-01-02 - Privacy wording corrected, 1.0.1 zip rebuilt
+
+**Session:** `668ff0a6-d134-4ca2-8b4a-a06c4021fa81`
+
+**What Changed:**
+- Privacy section and FAQ: replaced "no network calls of its own" with what Abseil does request, and linked the privacy policy
+- `assets/site.css`: link color in the dark privacy section
+- `assets/popup-mock.css`: regenerated after a fix in the extension's `popup.css`
+- `downloads/abseil-1.0.1.zip`: rebuilt with the shorter manifest description and the popup fix. The version is unchanged
+
+**Why:**
+- The old claim was wrong and contradicted the new privacy policy
+
+**Files Modified:**
+- `index.html`, `assets/site.css`, `assets/popup-mock.css`, `downloads/abseil-1.0.1.zip`, `docs/log.md`
+
+---
+
+## 2027-01-02 - Privacy policy page
+
+**Session:** `668ff0a6-d134-4ca2-8b4a-a06c4021fa81`
+
+**What Changed:**
+- New page `privacy/index.html`: what the extension reads, stores, requests and changes
+- Footer of `index.html` links to it
+- `assets/site.css`: `.doc` styles for text pages and the footer link color
+
+**Why:**
+- The Chrome Web Store needs a public privacy policy URL
+
+**Files Modified:**
+- `privacy/index.html` (new)
+- `index.html` - footer link
+- `assets/site.css` - text page styles
+- `docs/log.md` - this entry
+
+---
+
+## 2027-01-02 - Custom domain abseil.mombartz.com
+
+**Session:** `0b341943-8362-4f45-a213-e6f36656af7f`
+
+**What Changed:**
+- Added `abseil.mombartz.com` to the Vercel project `abseil` (production)
+- Sascha added the matching CNAME record in Cloudflare (DNS only); the domain now serves the site over HTTPS
+- Documented hosting and domain setup in `docs/reference.md`
+
+**Why:**
+- The site was only reachable at `abseil.vercel.app`. `abseil.mombartz.com` fell through to the `*.mombartz.com` wildcard record, which points at another host, and returned a 526 error
+
+**Files Modified:**
+- `docs/reference.md` - new "Hosting and domain" section
+- `docs/log.md` - this entry
+
+---
+
 ## 2027-01-01 - Landing page: Colors, Screenshot, Images and Fonts updates
 
 **Session:** `4140ef9b-3fd5-4565-bd57-76582118da90`

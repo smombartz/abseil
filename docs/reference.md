@@ -8,6 +8,14 @@
 - Rules for each part are in `PROJECT.md`. Site logs go to `site/docs/log.md`, site notes to `site/docs/reference.md`.
 - Plan: `docs/plans/2027-01-01-one-repo.md`.
 
+## Chrome Web Store
+
+- `docs/store/listing.md` has the text for every dashboard tab, plus the open items before the first upload. The privacy policy is `site/privacy/index.html`, live at https://abseil.vercel.app/privacy/ once pushed.
+- Store limits that affect the code: manifest `description` at most 132 characters, and `manifest.json` at the top level of the zip. `package.sh` checks the first and builds `dist/abseil-<version>-store.zip` for the second.
+- `docs/store/make-screenshots.mjs` makes the store screenshots from the packaged extension in headless Chrome for Testing. `chrome.action.openPopup()` opens the real popup, which DevTools can capture but not resize or scale; the script sets the scale for the whole browser instead.
+- Requests the extension makes, which the policy must match: stylesheets (`modules/stylesheets.js`, no cookies), font previews (`modules/fonts/view.js`), thumbnails (`modules/images/view.js`, no referrer), font files fetched in the page (`modules/fonts/background.js`, with cookies), `HEAD` for images without an extension (`modules/images/background.js`, with cookies), and the downloads themselves.
+- Stored data: only `abseil:pageTab` in the popup's `localStorage`.
+
 ## Stylesheet reader (`modules/stylesheets.js`)
 
 - Shared by Fonts and Colors. Injected just before a collector, in the same `executeScript` call; the collector picks it up from `globalThis.__abseilStylesheets`. The call returns the last file's value, so the collector must stay last.

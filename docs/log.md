@@ -1,5 +1,49 @@
 # Change log
 
+## 2027-01-02 - Chrome Web Store: description, store zip, screenshots, and a popup fix
+
+**Session:** `668ff0a6-d134-4ca2-8b4a-a06c4021fa81`
+
+**What Changed:**
+- `manifest.json`: description shortened from 234 to 122 characters
+- `package.sh`: also builds `dist/abseil-<version>-store.zip` with `manifest.json` at the top level, and stops if the description is over 132 characters
+- `README.md`: no longer says Abseil makes no network calls; explains the two zips
+- `docs/store/make-screenshots.mjs` and four 1280×800 screenshots in `docs/store/screenshots/`
+- `popup.css`: the Screenshot tab's "This is a file on your computer" note showed on every page, because `display: flex` beat `hidden`. It is hidden again unless it applies
+
+**Why:**
+- The store rejects long descriptions and wants the manifest at the top of the zip; the old network claim contradicted the privacy policy; a listing needs at least one screenshot
+- The popup bug turned up while making the screenshots
+
+**Files Modified:**
+- `manifest.json`, `package.sh`, `popup.css`, `README.md`, `PROJECT.md`
+- `docs/store/listing.md`, `docs/store/make-screenshots.mjs` (new), `docs/store/screenshots/*.png` (new)
+- `docs/reference.md`, `docs/log.md`
+
+---
+
+## 2027-01-02 - Chrome Web Store listing and privacy policy drafts
+
+**Session:** `668ff0a6-d134-4ca2-8b4a-a06c4021fa81`
+
+**What Changed:**
+- `docs/store/listing.md`: text for every Developer Dashboard tab, permission justifications, test instructions, screenshot list, review risks, and what to fix before the first upload
+- `docs/store/privacy-policy.md`: points to the policy on the landing page (`site/privacy/index.html`, logged in `site/docs/log.md`)
+- `docs/reference.md`: store limits, and every request and stored value the policy has to match
+- `PROJECT.md`: rule to keep the store texts and policy in step with the extension
+
+**Why:**
+- Abseil isn't on the Chrome Web Store yet; these are the texts needed to submit it, modeled on tabmark's
+
+**Files Modified:**
+- `docs/store/listing.md` (new)
+- `docs/store/privacy-policy.md` (new)
+- `docs/reference.md`
+- `PROJECT.md`
+- `docs/log.md` - this entry
+
+---
+
 ## 2027-01-01 - DashCode Start only serves the landing page
 
 **Session:** `60a43190-ffff-4077-b48b-80d917bf8ad4`

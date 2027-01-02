@@ -22,7 +22,10 @@ The popup shows the right tool for where you are. Unpacked extension, no build s
 - Pluggable capability modules in `modules/` (registered in `modules/registry.js`)
 - `modules/stylesheets.js` is shared by Fonts and Colors: after changing it, check both
 - Tests for the color and font-naming logic: `node --test tests/`
-- `./package.sh` builds `dist/abseil-<version>.zip` and copies it to `site/downloads/`
+- `./package.sh` builds `dist/abseil-<version>.zip` (copied to `site/downloads/`) and
+  `dist/abseil-<version>-store.zip` for the Chrome Web Store
+- Chrome Web Store texts are in `docs/store/`. When permissions, stored data or network requests change,
+  update `docs/store/listing.md` and the privacy policy in `site/privacy/index.html`
 
 ---
 

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Abseil",
   "version": "1.0.1",
-  "description": "A toolkit that rappels into the current page and brings back what you need: download page fonts and images on any site, list and export its colors, every full-resolution image on a Pinterest board, or every image in a Behance project.",
+  "description": "Save the fonts, images and colors of any page, take screenshots, and download whole Pinterest boards and Behance projects.",
   "permissions": ["activeTab", "scripting", "downloads"],
   "host_permissions": ["<all_urls>"],
   "action": {
