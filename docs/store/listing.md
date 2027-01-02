@@ -9,8 +9,7 @@ Text to paste into the Developer Dashboard, based on version 1.0.1.
 - [x] Landing page and README no longer say "no network calls of its own", so they match the privacy policy.
 - [x] Four 1280×800 screenshots.
 - [ ] **Publish the privacy policy** (`site/privacy/index.html`). It goes live when `main` is pushed.
-- [ ] **Pick the address.** The URLs below use `abseil.vercel.app`. `abseil.mombartz.com` works too; if you prefer it,
-      change the homepage and privacy policy URLs here and in `privacy-policy.md`.
+- [x] Address: the listing uses `abseil.mombartz.com`.
 - [ ] **Developer account:** registered, one-time fee paid, contact email verified.
 
 ## Store listing tab
@@ -61,7 +60,7 @@ Abseil is an independent extension. It isn't made or endorsed by Pinterest, Beha
 - Still to make, optional: a fifth screenshot of a Pinterest board download, with a board whose content you may show.
 - Still to make, optional: small promo tile, 440×280; marquee tile, 1400×560.
 
-**Homepage URL:** https://abseil.vercel.app/
+**Homepage URL:** https://abseil.mombartz.com/
 
 **Support URL:** https://github.com/smombartz/abseil/issues
 
@@ -77,8 +76,7 @@ Abseil saves the visual assets of the page the user is viewing: its fonts, image
 | activeTab | Reads the address of the current tab when the user opens the popup, to show the tools that fit that page, and gives access to that page. |
 | scripting | Runs Abseil's packaged scripts in the current page to list its fonts, images and colors, to fetch a font the user chose to save, and to scroll the page during a full-page screenshot. |
 | downloads | Saves the files the user chooses to the Downloads folder, shows progress for board and project downloads, and opens a finished file's location. |
-| Host permission (`<all_urls>`) | The user can open Abseil on any website, and a page's fonts, images and stylesheets often come from other domains and embedded frames. Access is needed to read those frames, load font previews, check the file type of images without an extension, and capture every step of a full-page screenshot, which continues after the popup closes. |
-| Content scripts (Pinterest and Behance) | Board and project downloads scroll the page to load every image and must continue after the popup closes. The scripts do nothing until the user presses Download. |
+| Host permission (`<all_urls>`, and the Pinterest and Behance content scripts) | The user can open Abseil on any website, and a page's fonts, images and stylesheets often come from other domains and embedded frames. Access is needed to read those frames, load font previews, check the file type of images without an extension, and capture every step of a full-page screenshot, which continues after the popup closes. On Pinterest and Behance, a content script scrolls the board or project to load every image, and must also continue after the popup closes. It does nothing until the user presses Download. |
 
 **Remote code:** No, I am not using remote code. (All scripts are in the package. Abseil fetches CSS, fonts and images as
 data and never runs them as code.)
@@ -91,7 +89,7 @@ data is only processed on the device.
 Certify all three statements: not sold to third parties, not used for unrelated purposes, not used for
 creditworthiness or lending.
 
-**Privacy policy URL:** https://abseil.vercel.app/privacy/ (`site/privacy/index.html`)
+**Privacy policy URL:** https://abseil.mombartz.com/privacy/ (`site/privacy/index.html`)
 
 ## Test instructions tab
 

@@ -10,7 +10,7 @@
 
 ## Chrome Web Store
 
-- `docs/store/listing.md` has the text for every dashboard tab, plus the open items before the first upload. The privacy policy is `site/privacy/index.html`, live at https://abseil.vercel.app/privacy/ once pushed.
+- `docs/store/listing.md` has the text for every dashboard tab, plus the open items before the first upload. The privacy policy is `site/privacy/index.html`, live at https://abseil.mombartz.com/privacy/ once pushed.
 - Store limits that affect the code: manifest `description` at most 132 characters, and `manifest.json` at the top level of the zip. `package.sh` checks the first and builds `dist/abseil-<version>-store.zip` for the second.
 - `docs/store/make-screenshots.mjs` makes the store screenshots from the packaged extension in headless Chrome for Testing. `chrome.action.openPopup()` opens the real popup, which DevTools can capture but not resize or scale; the script sets the scale for the whole browser instead.
 - Requests the extension makes, which the policy must match: stylesheets (`modules/stylesheets.js`, no cookies), font previews (`modules/fonts/view.js`), thumbnails (`modules/images/view.js`, no referrer), font files fetched in the page (`modules/fonts/background.js`, with cookies), `HEAD` for images without an extension (`modules/images/background.js`, with cookies), and the downloads themselves.

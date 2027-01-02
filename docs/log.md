@@ -1,5 +1,37 @@
 # Change log
 
+## 2027-01-02 - Store listing: content scripts moved into the host permission text
+
+**Session:** `668ff0a6-d134-4ca2-8b4a-a06c4021fa81`
+
+**What Changed:**
+- Removed the separate "Content scripts" row; its explanation is now part of the host permission justification
+
+**Why:**
+- The dashboard has no field for content scripts
+
+**Files Modified:**
+- `docs/store/listing.md`
+- `docs/log.md` - this entry
+
+---
+
+## 2027-01-02 - Store listing uses abseil.mombartz.com
+
+**Session:** `668ff0a6-d134-4ca2-8b4a-a06c4021fa81`
+
+**What Changed:**
+- Homepage and privacy policy URLs changed from `abseil.vercel.app` to `abseil.mombartz.com`
+
+**Why:**
+- The custom domain works now and is the preferred public address
+
+**Files Modified:**
+- `docs/store/listing.md`, `docs/store/privacy-policy.md`, `docs/reference.md`
+- `docs/log.md` - this entry
+
+---
+
 ## 2027-01-02 - Numbered store screenshots in both accepted sizes
 
 **Session:** `668ff0a6-d134-4ca2-8b4a-a06c4021fa81`
