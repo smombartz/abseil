@@ -1,5 +1,25 @@
 # Change log
 
+## 2027-01-02 - Numbered store screenshots in both accepted sizes
+
+**Session:** `668ff0a6-d134-4ca2-8b4a-a06c4021fa81`
+
+**What Changed:**
+- New numbered screenshots with the size in the name: four at 1280×800 in `docs/store/screenshots/`, and the same four at 640×400 in `640x400/`. The unnumbered ones are kept
+- `docs/store/make-screenshots.mjs` writes the numbered names and both sizes
+- `docs/store/listing.md` says which files go in which field
+
+**Why:**
+- The store reported an incorrect size on upload. The first files were already 1280×800, but shared names with the smaller README images in `docs/screenshots/`
+
+**Files Modified:**
+- `docs/store/screenshots/` (8 new files)
+- `docs/store/make-screenshots.mjs`
+- `docs/store/listing.md`
+- `docs/log.md` - this entry
+
+---
+
 ## 2027-01-02 - Chrome Web Store: description, store zip, screenshots, and a popup fix
 
 **Session:** `668ff0a6-d134-4ca2-8b4a-a06c4021fa81`

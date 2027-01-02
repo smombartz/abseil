@@ -52,9 +52,12 @@ Abseil is an independent extension. It isn't made or endorsed by Pinterest, Beha
 **Graphics:**
 
 - Icon 128×128: `icons/icon128.png` is in the package already.
-- Screenshots, 1280×800, in `docs/store/screenshots/`. Upload in this order: `fonts.png`, `images.png`, `colors.png`,
-  `screenshot.png`. Remake them with `./package.sh && node docs/store/make-screenshots.mjs`. They show the landing page
-  and a Wikimedia Commons page of Hokusai prints (public domain).
+- Screenshots: upload the numbered files `1-fonts-1280x800.png` to `4-screenshot-1280x800.png` from
+  `docs/store/screenshots/`, in that order, in the **Screenshots** field. If the store refuses them, use the same four in
+  `640x400/`. Those are the only two sizes it takes. The promo tile fields need other sizes (440×280 and 1400×560), and
+  the older images in `docs/screenshots/` are for the README only.
+  Remake them with `./package.sh && node docs/store/make-screenshots.mjs`. They show the landing page and a Wikimedia
+  Commons page of Hokusai prints (public domain). The files without a number are the first versions.
 - Still to make, optional: a fifth screenshot of a Pinterest board download, with a board whose content you may show.
 - Still to make, optional: small promo tile, 440×280; marquee tile, 1400×560.
 

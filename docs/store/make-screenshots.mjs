@@ -1,4 +1,5 @@
-// Makes the Chrome Web Store screenshots (1280×800) in docs/store/screenshots/.
+// Makes the Chrome Web Store screenshots in docs/store/screenshots/, numbered in upload order:
+// <n>-<name>-1280x800.png, and the same at half size in 640x400/ (the only two sizes the store takes).
 //
 //   ./package.sh && node docs/store/make-screenshots.mjs            all of them
 //   ./package.sh && node docs/store/make-screenshots.mjs fonts      only the named ones
@@ -7,7 +8,7 @@
 // captures both. The popup is then placed over the page at the top right, where Chrome shows it
 // (DevTools captures a page and a popup separately). Each shot gets its own browser with a throwaway
 // profile, and they run side by side. No dependencies; needs Node 22+.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -24,16 +25,17 @@ const W = 1000;
 const H = 625;
 
 // `ready` must become true in the popup; then `before` runs, and `after` must become true.
+// The order here is the upload order.
 const SHOTS = [
   { file: "fonts", url: "https://abseil.vercel.app/", tab: "fonts",
     ready: `document.querySelectorAll("button.fam").length > 0`,
     before: `[...document.querySelectorAll("button.fam")].find((b) => b.textContent.includes("Instrument Serif"))?.click()` },
-  { file: "colors", url: "https://abseil.vercel.app/", tab: "colors",
-    ready: `document.querySelectorAll("#co-list .swatch").length > 0`,
-    before: `document.getElementById("co-export").click(); document.querySelector("#co-list").scrollTop = 0` },
   // Hokusai's prints are in the public domain.
   { file: "images", url: "https://commons.wikimedia.org/wiki/36_Views_of_Mount_Fuji", tab: "images",
     ready: `document.querySelectorAll("#pane-images .thumb img").length > 0` },
+  { file: "colors", url: "https://abseil.vercel.app/", tab: "colors",
+    ready: `document.querySelectorAll("#co-list .swatch").length > 0`,
+    before: `document.getElementById("co-export").click(); document.querySelector("#co-list").scrollTop = 0` },
   { file: "screenshot", url: "https://abseil.vercel.app/", tab: "screenshot",
     ready: `!!document.getElementById("ss-full")`,
     before: `document.getElementById("ss-full").click()`,
@@ -150,8 +152,11 @@ async function take(shot) {
     await until("a blank page", () => evaluate(page, `location.href === "about:blank" && document.readyState === "complete"`));
     await evaluate(page, `document.open();document.write(${JSON.stringify(html)});document.close();
       Promise.all([...document.images].map((i) => i.decode())).then(() => true)`);
-    writeFileSync(join(out, `${shot.file}.png`), Buffer.from(await shoot(page), "base64"));
-    console.log(`${shot.file}.png  popup ${size.w}×${size.h}`);
+    const name = `${SHOTS.indexOf(shot) + 1}-${shot.file}`;
+    const full = join(out, `${name}-1280x800.png`);
+    writeFileSync(full, Buffer.from(await shoot(page), "base64"));
+    execFileSync("sips", ["-z", "400", "640", full, "--out", join(out, "640x400", `${name}-640x400.png`)], { stdio: "ignore" });
+    console.log(`${name}  popup ${size.w}×${size.h}`);
     cdp.close();
   } finally {
     chrome.kill();
@@ -161,7 +166,7 @@ async function take(shot) {
 }
 
 const names = process.argv.slice(2);
-mkdirSync(out, { recursive: true });
+mkdirSync(join(out, "640x400"), { recursive: true });
 const results = await Promise.allSettled(
   SHOTS.filter((s) => !names.length || names.includes(s.file)).map((s) =>
     take(s).catch((e) => { throw new Error(`${s.file}: ${e.message}`); })));
